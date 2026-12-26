@@ -302,11 +302,18 @@ mot de passe solide et double authentification sur les deux.
 
 ## 6. Sauvegardes
 
-Le dossier `sauvegarde-privee/` copie chaque nuit toutes les données en **SQL** (restaurable)
-et en **Excel**. Il doit aller dans un **dépôt GitHub privé séparé** : marche à suivre dans
-`sauvegarde-privee/LISEZMOI.md`. La date du dernier backup s'affiche dans *Altro › Impostazioni*.
-Supabase garde aussi ses propres sauvegardes quotidiennes (plan payant) ; sur le plan
-gratuit, ce backup GitHub est votre filet de sécurité.
+**Solution retenue : Google Drive.** Un petit script Google (Apps Script), installé dans le
+compte Gmail de la boulangerie, dépose chaque nuit dans le Drive une feuille Google Sheets
+lisible (un onglet par table) et un fichier de restauration SQL, et garde 30 nuits. Il empêche
+aussi la mise en pause du projet gratuit. Installation et restauration :
+`sauvegarde-privee/drive/LISEZMOI-drive.md` (le script : `sauvegarde-privee/drive/Codice.gs`,
+à ne pas publier dans le dépôt public, même s'il ne contient aucune clé).
+
+Autre possibilité, pour qui préfère GitHub : `sauvegarde-privee/` dans un **dépôt GitHub privé
+séparé** (SQL + Excel chaque nuit, voir `sauvegarde-privee/LISEZMOI.md`).
+
+La date du dernier backup s'affiche dans *Altro › Impostazioni*. Supabase garde aussi ses
+propres sauvegardes quotidiennes sur le plan payant.
 
 ---
 
