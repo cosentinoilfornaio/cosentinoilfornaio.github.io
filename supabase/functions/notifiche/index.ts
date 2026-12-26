@@ -2,34 +2,44 @@
 //  FONCTION « notifiche » : prévient les bonnes personnes sur leur téléphone
 // ---------------------------------------------------------------------
 //  Appelée par la base (trigger « annoncer » sur la table menus, via
-//  pg_net) avec le secret partagé NOTIF_SECRET :
+//  pg_net) avec le secret partagé (config_privee.secret_notifications) :
 //    { evenement: "menu_envoye" | "menu_approuve" | "menu_refuse", menu: "<id>" }
+//    { evenement: "initialiser" }  crée les clés des notifications si elles
+//                                   n'existent pas (README, étape 3) : la clé
+//                                   privée ne quitte jamais Supabase.
 //  menu envoyé   → les personnes qui peuvent approuver pour ce forno
 //  approuvé / refusé → la personne qui avait envoyé le menu
 //
-//  Secrets de la fonction (README, « Notifications ») :
-//    NOTIF_SECRET, VAPID_PUBLIQUE, VAPID_PRIVEE, VAPID_CONTACT (mailto:…)
+//  Clés des notifications (README, étape 3) : clé publique dans parametres
+//  (vapid_publique), clé privée et contact dans config_privee (vapid_privee,
+//  vapid_contact) ; ou, au choix, secrets de la fonction VAPID_PUBLIQUE,
+//  VAPID_PRIVEE, VAPID_CONTACT, NOTIF_SECRET (tableau de bord Supabase).
 // =====================================================================
 
-import { clientAdmin, CORS, jourLisible, repondre, secretValide } from "../_condiviso/outils.ts";
-import { envoyerPush } from "../_condiviso/webpush.ts";
+import { clientAdmin, CORS, jourLisible, lireReglages, repondre, secretValide } from "../_condiviso/outils.ts";
+import { envoyerPush, versBase64Url } from "../_condiviso/webpush.ts";
 
 const SERVIZI: Record<string, string> = { pranzo: "Pranzo", cena: "Cena" };
 
 Deno.serve(async (requete) => {
   if (requete.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (!secretValide(requete)) return repondre(401, { erreur: "Secret non valido." });
 
   try {
-    const vapid = {
-      publique: Deno.env.get("VAPID_PUBLIQUE") ?? "",
-      privee: Deno.env.get("VAPID_PRIVEE") ?? "",
-      sujet: Deno.env.get("VAPID_CONTACT") ?? "mailto:info@cosentinoilfornaio.it",
-    };
-    if (!vapid.publique || !vapid.privee) return repondre(500, { erreur: "Chiavi VAPID mancanti." });
+    const admin = clientAdmin();
+    if (!(await secretValide(requete, admin))) return repondre(401, { erreur: "Secret non valido." });
 
     const { evenement, menu: idMenu } = await requete.json();
-    const admin = clientAdmin();
+    if (evenement === "initialiser") return repondre(200, await creerClesSiBesoin(admin));
+
+    const reglages = await lireReglages(admin, ["vapid_privee", "vapid_contact"]);
+    const { data: publique } = await admin.from("parametres").select("valeur").eq("cle", "vapid_publique").maybeSingle();
+    const vapid = {
+      publique: Deno.env.get("VAPID_PUBLIQUE") || publique?.valeur || "",
+      privee: reglages.vapid_privee,
+      sujet: reglages.vapid_contact || "mailto:info@cosentinoilfornaio.it",
+    };
+    if (!vapid.publique || !vapid.privee) return repondre(500, { erreur: "Chiavi VAPID mancanti (README, étape 3)." });
+
     const { data: menu } = await admin.from("menus")
       .select("id, boutique, jour, service, statut, motif, envoye_par, decide_par, boutiques(nom)")
       .eq("id", idMenu).maybeSingle();
@@ -88,3 +98,21 @@ Deno.serve(async (requete) => {
     return repondre(500, { erreur: (erreur as Error).message });
   }
 });
+
+/**
+ * Les clés VAPID (P-256) des notifications : créées une seule fois, ici même.
+ * Publique → parametres.vapid_publique (lue par l'app) ; privée → config_privee.
+ */
+async function creerClesSiBesoin(admin: ReturnType<typeof clientAdmin>) {
+  const { vapid_privee: existante } = await lireReglages(admin, ["vapid_privee"]);
+  const { data: publique } = await admin.from("parametres").select("valeur").eq("cle", "vapid_publique").maybeSingle();
+  if (existante && publique?.valeur) return { creees: false, publique: publique.valeur };
+
+  const paire = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]) as CryptoKeyPair;
+  const jwk = await crypto.subtle.exportKey("jwk", paire.privateKey);
+  const clePublique = versBase64Url(new Uint8Array(await crypto.subtle.exportKey("raw", paire.publicKey)));
+  const { error: e1 } = await admin.from("config_privee").upsert({ cle: "vapid_privee", valeur: jwk.d });
+  const { error: e2 } = await admin.from("parametres").upsert({ cle: "vapid_publique", valeur: clePublique });
+  if (e1 || e2) throw new Error((e1 ?? e2)!.message);
+  return { creees: true, publique: clePublique };
+}

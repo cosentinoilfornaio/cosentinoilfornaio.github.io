@@ -6,32 +6,34 @@
 //  éteint dans l'application, la base n'appelle jamais cette fonction.
 //  Non testée en conditions réelles : à vérifier avec les vrais comptes.
 //
-//  Appelée par la base à l'approbation d'un menu (secret NOTIF_SECRET) :
+//  Appelée par la base à l'approbation d'un menu (avec le secret partagé) :
 //    { menu: "<id>" }
 //  1. Instagram : conteneur media_type=STORIES puis media_publish
 //  2. Facebook  : photo envoyée sans publication, puis /photo_stories
 //  Chaque résultat est noté dans « publications » (visible sur la fiche
 //  du menu et dans le registre).
 //
-//  Secrets : META_JETON (jeton d'accès de la Page, longue durée),
-//            META_PAGE_ID, META_IG_ID, META_VERSION (ex. v25.0)
+//  Réglages (config_privee, ou secrets de la fonction en majuscules) :
+//    meta_jeton (jeton d'accès de la Page, longue durée), meta_page_id,
+//    meta_ig_id, meta_version (ex. v25.0)
 //  Limites Meta : pas de sticker par l'API ; image publique au moment de
 //  la publication ; 50 publications par 24 h sur Instagram.
 // =====================================================================
 
-import { clientAdmin, CORS, repondre, secretValide } from "../_condiviso/outils.ts";
+import { clientAdmin, CORS, lireReglages, repondre, secretValide } from "../_condiviso/outils.ts";
 
 const GRAPH = "https://graph.facebook.com";
 
 Deno.serve(async (requete) => {
   if (requete.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (!secretValide(requete)) return repondre(401, { erreur: "Secret non valido." });
 
   const admin = clientAdmin();
-  const jeton = Deno.env.get("META_JETON") ?? "";
-  const page = Deno.env.get("META_PAGE_ID") ?? "";
-  const instagram = Deno.env.get("META_IG_ID") ?? "";
-  const version = Deno.env.get("META_VERSION") ?? "v25.0";
+  if (!(await secretValide(requete, admin))) return repondre(401, { erreur: "Secret non valido." });
+  const meta = await lireReglages(admin, ["meta_jeton", "meta_page_id", "meta_ig_id", "meta_version"]);
+  const jeton = meta.meta_jeton;
+  const page = meta.meta_page_id;
+  const instagram = meta.meta_ig_id;
+  const version = meta.meta_version || "v25.0";
 
   const { menu: idMenu } = await requete.json().catch(() => ({ menu: null }));
   const { data: menu } = await admin.from("menus").select("id, statut, story").eq("id", idMenu).maybeSingle();
@@ -72,7 +74,7 @@ Deno.serve(async (requete) => {
     }
   }
 
-  if (!jeton || (!page && !instagram)) return repondre(500, { erreur: "Segreti Meta mancanti (META_JETON, META_PAGE_ID, META_IG_ID)." });
+  if (!jeton || (!page && !instagram)) return repondre(500, { erreur: "Impostazioni Meta mancanti (meta_jeton, meta_page_id, meta_ig_id)." });
   return repondre(200, resultats);
 });
 

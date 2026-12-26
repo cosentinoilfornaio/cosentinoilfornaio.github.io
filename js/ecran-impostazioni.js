@@ -8,11 +8,13 @@ import { etat } from "./etat.js";
 import { html, dessiner, avviso, signalerErreur, ouvrirFenetre, fermerFenetre, verifier, urlImage, formaterDate } from "./outils.js";
 import { icone } from "./icones.js";
 import { envoyerImage } from "./photos.js";
+import { clePubliqueVapid } from "./notifiche.js";
 
 export async function afficher(zone) {
-  const [boutiques, parametres] = await Promise.all([
+  const [boutiques, parametres, historique] = await Promise.all([
     etat.sb.from("boutiques").select("*").order("ordre"),
     etat.sb.from("parametres").select("cle, valeur"),
+    etat.sb.from("menus").select("id", { count: "exact", head: true }).eq("origine", "excel"),
   ]);
   if (boutiques.error) throw boutiques.error;
   etat.boutiques = boutiques.data;
@@ -62,10 +64,18 @@ export async function afficher(zone) {
         <input type="checkbox" name="auto" ${p.publication_automatique === "oui" ? "checked" : ""}></label>
     </form>
 
+    <section class="carte">
+      <div class="section-titre"><h3>Storico Excel</h3>
+        <span class="tenue">${historique.count ? `${historique.count} menù importati` : "non ancora importato"}</span></div>
+      <p class="tenue">I menù del 2024 del file «Menù_Giornaliero.xlsx», già puliti: servono a proporre i piatti
+        quando si compone. Si può rifare senza rischi: nulla viene importato due volte.</p>
+      <button class="btn ${historique.count ? "btn-contour" : "btn-pieno"}" type="button" data-action="importa">Importa lo storico</button>
+    </section>
+
     <section class="carte meta-menu">
       <span><strong>Versione dell'app</strong> ${CONFIG.version}</span>
       <span><strong>Progetto Supabase</strong> ${CONFIG.supabaseUrl}</span>
-      <span><strong>Notifiche</strong> ${CONFIG.vapidPublique ? "configurate" : "non configurate (chiave VAPID mancante in js/config.js)"}</span>
+      <span><strong>Notifiche</strong> ${clePubliqueVapid() ? "configurate" : "non configurate (chiavi VAPID mancanti, vedi README)"}</span>
       <span><strong>Ultimo backup automatico</strong> ${p.derniere_sauvegarde ? formaterDate(p.derniere_sauvegarde) : "nessuno (vedi README, «Sauvegardes»)"}</span>
     </section>
   `);
@@ -74,6 +84,7 @@ export async function afficher(zone) {
     const forno = evenement.target.closest("[data-boutique]");
     if (forno) return editerForno(zone, boutiques.data.find((b) => b.id === forno.dataset.boutique));
     if (evenement.target.closest('[data-action="nouveau-forno"]')) return editerForno(zone, null);
+    if (evenement.target.closest('[data-action="importa"]')) return importerHistorique(zone, evenement.target.closest("button"));
     if (evenement.target.closest('[data-action="togli-logo"]')) {
       etat.parametres.logo = "";
       dessiner(zone.querySelector("#zone-logo"), blocLogo(""));
@@ -174,4 +185,24 @@ function editerForno(zone, boutique) {
       erreur.hidden = false;
     }
   };
+}
+
+/** L'historique du fichier Excel (supabase/storico.json, publié avec l'app) → la base. */
+async function importerHistorique(zone, bouton) {
+  bouton.disabled = true;
+  bouton.textContent = "Importazione…";
+  try {
+    const reponse = await fetch("supabase/storico.json", { cache: "no-store" });
+    if (!reponse.ok) throw new Error("File supabase/storico.json non trovato.");
+    const { data, error } = await etat.sb.rpc("importer_storico", { p_donnees: await reponse.json() });
+    if (error) throw error;
+    avviso(data.menus || data.plats
+      ? `Storico importato: ${data.menus} menù, ${data.plats} piatti ✓`
+      : "Lo storico era già importato: nulla da aggiungere.");
+    await afficher(zone);
+  } catch (erreur) {
+    signalerErreur(erreur);
+    bouton.disabled = false;
+    bouton.textContent = "Importa lo storico";
+  }
 }

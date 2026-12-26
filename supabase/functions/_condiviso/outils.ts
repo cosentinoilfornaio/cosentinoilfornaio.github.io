@@ -53,8 +53,29 @@ export function jourLisible(iso: string): string {
     .format(new Date(`${iso}T12:00:00Z`));
 }
 
-/** Vérifie le secret partagé avec la base (appels venant de pg_net). */
-export function secretValide(requete: Request): boolean {
-  const attendu = Deno.env.get("NOTIF_SECRET");
-  return Boolean(attendu) && requete.headers.get("x-secret") === attendu;
+/**
+ * Les réglages privés : d'abord un secret de la fonction (tableau de bord Supabase,
+ * ex. VAPID_PRIVEE), sinon la table config_privee (remplie par SQL, illisible par l'app).
+ *   lireReglages(admin, ["vapid_privee", "secret_notifications"])
+ */
+const NOMS_SECRETS: Record<string, string> = {
+  secret_notifications: "NOTIF_SECRET", vapid_privee: "VAPID_PRIVEE", vapid_contact: "VAPID_CONTACT",
+  meta_jeton: "META_JETON", meta_page_id: "META_PAGE_ID", meta_ig_id: "META_IG_ID", meta_version: "META_VERSION",
+};
+
+export async function lireReglages(admin: SupabaseClient, cles: string[]): Promise<Record<string, string>> {
+  const { data, error } = await admin.from("config_privee").select("cle, valeur").in("cle", cles);
+  if (error) console.error("config_privee:", error.message);
+  const table = Object.fromEntries((data ?? []).map((l: { cle: string; valeur: string }) => [l.cle, l.valeur]));
+  return Object.fromEntries(cles.map((c) => [c, Deno.env.get(NOMS_SECRETS[c] ?? c.toUpperCase()) || table[c] || ""]));
+}
+
+/** Vérifie le secret partagé avec la base (appels venant de pg_net, en-tête « x-secret »). */
+export async function secretValide(requete: Request, admin: SupabaseClient): Promise<boolean> {
+  const { secret_notifications: attendu } = await lireReglages(admin, ["secret_notifications"]);
+  const recu = requete.headers.get("x-secret") ?? "";
+  if (attendu.length < 16 || recu.length !== attendu.length) return false;
+  let difference = 0;                       // comparaison à temps constant
+  for (let i = 0; i < recu.length; i++) difference |= recu.charCodeAt(i) ^ attendu.charCodeAt(i);
+  return difference === 0;
 }

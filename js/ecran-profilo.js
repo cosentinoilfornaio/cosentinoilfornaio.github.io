@@ -10,7 +10,7 @@ import {
   initiales, formaterDate, appInstallee, estIphone,
 } from "./outils.js";
 import { icone } from "./icones.js";
-import { etatNotifications, activerNotifications, desactiverNotifications } from "./notifiche.js";
+import { etatNotifications, activerNotifications, desactiverNotifications, clePubliqueVapid } from "./notifiche.js";
 
 export async function afficher(zone) {
   const moi = etat.moi;
@@ -176,7 +176,7 @@ export function proposerAccesRapide() {
       <p class="tenue">Due cose utili, da fare una volta sola su questo telefono:</p>
       <button class="btn btn-contour btn-large" type="button" data-action="empreinte" ${window.PublicKeyCredential ? "" : "disabled"}>
         ${icone("impronta")} Entra con impronta o Face ID</button>
-      <button class="btn btn-contour btn-large" type="button" data-action="notifications" ${CONFIG.vapidPublique ? "" : "disabled"}>
+      <button class="btn btn-contour btn-large" type="button" data-action="notifications" ${clePubliqueVapid() ? "" : "disabled"}>
         ${icone("campana")} Ricevi le notifiche</button>
       ${estIphone() && !appInstallee() ? html`<p class="aide">Su iPhone, per le notifiche installa prima l'app: Condividi › Aggiungi alla schermata Home.</p>` : ""}
       <div class="actions"><button class="btn btn-pieno" type="button" data-fermer>Più tardi</button></div>

@@ -1,6 +1,12 @@
-"""Transforme le fichier Excel « Menù_Giornaliero.xlsx » en script SQL pour Supabase.
+"""Transforme le fichier Excel « Menù_Giornaliero.xlsx » pour Supabase.
 
     python3 outils/importer_excel.py Menù_Giornaliero.xlsx supabase/storico-excel.sql
+
+Deux fichiers, au contenu identique, au choix pour l'import :
+  • supabase/storico-excel.sql : à lancer dans Supabase > SQL Editor ;
+  • supabase/storico.json      : importé depuis l'app (Altro › Impostazioni ›
+                                 « Importa lo storico »), par la fonction de la base
+                                 importer_storico().
 
 Le script produit :
   • le ricettario (un plat par nom, majuscules et espaces ignorés),
@@ -22,9 +28,11 @@ Ré-exécutable : relancer le script SQL n'ajoute rien qui existe déjà.
 """
 import collections
 import datetime
+import json
 import re
 import sys
 import uuid
+from pathlib import Path
 
 from openpyxl import load_workbook
 
@@ -159,6 +167,14 @@ def main(source, destination):
         valeurs.append(f"  ({sql(uuid.uuid5(ESPACE_NOMS, 'plat:' + cle))}, {sql(canonique[cle])}, {sql(categorie)}, "
                        f"{sql(type_ or None)}, {usages[cle]}, {sql(dernier[cle].isoformat())})")
     sortie.append(",\n".join(valeurs))
+    # Même contenu en JSON (import depuis l'app) : [id, nom, catégorie, type, utilisations, dernier usage]
+    index_plats = {}
+    json_plats = []
+    for cle in sorted(canonique):
+        categorie, _, type_ = sections[cle].most_common(1)[0][0].partition("_")
+        index_plats[cle] = len(json_plats)
+        json_plats.append([str(uuid.uuid5(ESPACE_NOMS, 'plat:' + cle)), canonique[cle], categorie, type_ or None,
+                           usages[cle], dernier[cle].isoformat()])
     sortie += ["on conflict do nothing;", "",
                "insert into public.menus (id, boutique, jour, service, version, statut, envoye_le, envoye_par, decide_le, decide_par, origine) values"]
     valeurs = []
@@ -195,6 +211,19 @@ def main(source, destination):
                "commit;", ""]
     with open(destination, "w", encoding="utf-8") as f:
         f.write("\n".join(sortie))
+
+    # JSON : [id, forno, jour, service, envoyé le, [[section, position, n° du plat], …]]
+    json_menus = []
+    for m in menus:
+        heure = m["heure"] if re.fullmatch(r"\d{1,2}:\d{2}(:\d{2})?", m["heure"]) else "12:00:00"
+        lignes = [[section, position, index_plats[nom.lower()]]
+                  for section, noms in m["plats"].items() for position, nom in enumerate(noms, start=1)]
+        json_menus.append([str(m["id"]), m["forno"], m["jour"].isoformat(), m["servizio"],
+                           f"{m['jour'].isoformat()} {heure}+01", lignes])
+    fichier_json = Path(destination).with_name("storico.json")
+    fichier_json.write_text(json.dumps({"fichier": Path(source).name,
+                                        "plats": json_plats, "menus": json_menus},
+                                       ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(menus)} menus, {len(canonique)} plats, {sum(len(n) for m in menus for n in m['plats'].values())} lignes")
     for k, v in sorted(rapport.items()):
         print(f"  {k} : {v}")

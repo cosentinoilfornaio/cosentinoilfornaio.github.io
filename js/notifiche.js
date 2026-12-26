@@ -12,9 +12,12 @@
 import { etat } from "./etat.js";
 import { appInstallee, estIphone } from "./outils.js";
 
+/** La clé publique des notifications : js/config.js, sinon la base (Impostazioni). */
+export const clePubliqueVapid = () => CONFIG.vapidPublique || etat.parametres?.vapid_publique || "";
+
 /** Où en est ce téléphone ? « indisponible », « installer-dabord », « refusees », « actives », « inactives » */
 export async function etatNotifications() {
-  if (!CONFIG.vapidPublique) return "non-configurees";
+  if (!clePubliqueVapid()) return "non-configurees";
   if (estIphone() && !appInstallee()) return "installer-dabord";
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "indisponible";
   if (Notification.permission === "denied") return "refusees";
@@ -30,7 +33,7 @@ export async function activerNotifications() {
   const enregistrement = await navigator.serviceWorker.ready;
   const abonnement = await enregistrement.pushManager.subscribe({
     userVisibleOnly: true,
-    applicationServerKey: base64UrlVersOctets(CONFIG.vapidPublique),
+    applicationServerKey: base64UrlVersOctets(clePubliqueVapid()),
   });
   const json = abonnement.toJSON();
   const { error } = await etat.sb.rpc("abonner_notifications", {

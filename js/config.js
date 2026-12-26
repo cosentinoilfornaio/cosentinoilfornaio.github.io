@@ -6,8 +6,8 @@
      supabaseCle : la clé « publishable »    (ou « anon public »)
    ⚠️ JAMAIS la clé « secret » / « service_role » ici : ce fichier est public.
 
-   vapidPublique : la clé publique des notifications (README, chapitre
-   « Notifications »). Vide = le bouton « Notifiche » reste caché.
+   vapidPublique : facultatif. Vide = la clé publique des notifications est
+   lue dans la base (réglage « vapid_publique », README étape 3).
    ===================================================================== */
 
 window.CONFIG = {

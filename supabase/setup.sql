@@ -1105,6 +1105,71 @@ end;
 $$;
 
 
+-- 7.e  Import de l'historique Excel depuis l'app ---------------------------------------------
+--      Le fichier supabase/storico.json (outils/importer_excel.py) contient le même historique
+--      que storico-excel.sql. L'app l'envoie ici (Altro › Impostazioni › « Importa lo storico »).
+--      Ré-exécutable : rien n'est ajouté deux fois. Une seule ligne dans le registre.
+create or replace function public.importer_storico(p_donnees jsonb)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_plats  integer;
+  v_menus  integer;
+  v_lignes integer;
+begin
+  if public.mon_email() is not null and not public.a_le_droit('parametres.gerer') then
+    raise exception 'Solo chi gestisce le impostazioni può importare lo storico.' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_donnees -> 'plats') is distinct from 'array' or jsonb_typeof(p_donnees -> 'menus') is distinct from 'array' then
+    raise exception 'File dello storico non valido.' using errcode = '22023';
+  end if;
+  perform set_config('menu.import', 'oui', true);    -- pas une ligne de registre par menu
+
+  -- [id, nom, catégorie, type, utilisations, dernier usage]
+  insert into public.plats (id, nom, categorie, type, utilisations, dernier_usage)
+  select (p ->> 0)::uuid, p ->> 1, p ->> 2, nullif(p ->> 3, ''), coalesce((p ->> 4)::integer, 0), (p ->> 5)::date
+  from jsonb_array_elements(p_donnees -> 'plats') p
+  on conflict do nothing;
+  get diagnostics v_plats = row_count;
+
+  -- [id, forno, jour, service, envoyé le, lignes]
+  insert into public.menus (id, boutique, jour, service, version, statut, envoye_le, envoye_par, decide_le, decide_par, origine)
+  select (m ->> 0)::uuid, m ->> 1, (m ->> 2)::date, m ->> 3, 1, 'approuve',
+         (m ->> 4)::timestamptz, 'excel', (m ->> 4)::timestamptz, 'excel', 'excel'
+  from jsonb_array_elements(p_donnees -> 'menus') m
+  where exists (select 1 from public.boutiques b where b.id = m ->> 1)
+  on conflict do nothing;
+  get diagnostics v_menus = row_count;
+
+  -- lignes : [section, position, n° du plat dans la liste « plats »]
+  insert into public.lignes_menu (menu, section, position, plat, nom)
+  select (m ->> 0)::uuid, l ->> 0, (l ->> 1)::smallint, pl.id, n.nom
+  from jsonb_array_elements(p_donnees -> 'menus') m
+  cross join lateral jsonb_array_elements(m -> 5) l
+  cross join lateral (select p_donnees -> 'plats' -> ((l ->> 2)::integer) ->> 1 as nom) n
+  left join public.plats pl on lower(pl.nom) = lower(n.nom)
+  where exists (select 1 from public.menus mm where mm.id = (m ->> 0)::uuid)
+  on conflict do nothing;
+  get diagnostics v_lignes = row_count;
+
+  -- Statistiques du ricettario recalculées sur tous les menus approuvés
+  update public.plats p set utilisations = s.n, dernier_usage = s.d
+  from (select l.plat, count(*) as n, max(m.jour) as d
+        from public.lignes_menu l join public.menus m on m.id = l.menu
+        where m.statut = 'approuve' and l.plat is not null group by l.plat) s
+  where s.plat = p.id;
+
+  if v_menus > 0 or v_plats > 0 then
+    insert into public.journal (utilisateur, groupe, action, table_cible, details)
+    values (coalesce(public.mon_email(), 'sistema'), public.mon_groupe(), 'import', 'menus',
+            format('Import del file Excel %s: %s menù, %s piatti', coalesce(p_donnees ->> 'fichier', ''), v_menus, v_plats));
+  end if;
+  return jsonb_build_object('menus', v_menus, 'plats', v_plats, 'lignes', v_lignes);
+end;
+$$;
+
 -- =====================================================================
 --  8. SÉCURITÉ : DROITS ET RÈGLES RLS
 --  « anon » (sans compte) n'a accès à rien : l'application demande
@@ -1143,7 +1208,8 @@ revoke execute on function
   public.refuser_menu(uuid, text), public.corriger_menu(uuid), public.supprimer_menu(uuid),
   public.fusionner_plats(uuid, uuid[]), public.definir_story(uuid, text),
   public.noter_publication(uuid, text, text),
-  public.abonner_notifications(text, text, text, text), public.desabonner_notifications(text)
+  public.abonner_notifications(text, text, text, text), public.desabonner_notifications(text),
+  public.importer_storico(jsonb)
   from public, anon;
 
 grant execute on function
@@ -1152,7 +1218,8 @@ grant execute on function
   public.refuser_menu(uuid, text), public.corriger_menu(uuid), public.supprimer_menu(uuid),
   public.fusionner_plats(uuid, uuid[]), public.definir_story(uuid, text),
   public.noter_publication(uuid, text, text),
-  public.abonner_notifications(text, text, text, text), public.desabonner_notifications(text)
+  public.abonner_notifications(text, text, text, text), public.desabonner_notifications(text),
+  public.importer_storico(jsonb)
   to authenticated;
 
 grant execute on function
@@ -1429,11 +1496,24 @@ insert into public.parametres (cle, valeur) values
   ('slogan',                  'Il buono dal Cilento'),
   ('logo',                    ''),
   ('publication_automatique', 'non'),
-  ('derniere_sauvegarde',     '')
+  ('derniere_sauvegarde',     ''),
+  ('vapid_publique',          '')    -- clé PUBLIQUE des notifications (README, étape 3)
 on conflict (cle) do nothing;
 
--- ⚠️ À remplir pour les notifications (voir le README, chapitre « Notifications ») :
+-- Réglages privés, lus seulement par la base et les fonctions Supabase (jamais par l'app).
+-- ⚠️ À remplir : url_fonctions et vapid_privee (README, étapes 3 et 4) ; Meta à l'étape 2.
 insert into public.config_privee (cle, valeur) values
   ('url_fonctions',        ''),     -- https://VOTRE-PROJET.supabase.co/functions/v1
-  ('secret_notifications', '')      -- le même texte que le secret NOTIF_SECRET
+  ('secret_notifications', ''),     -- généré ci-dessous : rien à faire
+  ('vapid_privee',         ''),     -- clé PRIVÉE des notifications
+  ('vapid_contact',        'mailto:info@cosentinoilfornaio.it'),
+  ('meta_jeton',           ''),     -- étape 2 : publication automatique
+  ('meta_page_id',         ''),
+  ('meta_ig_id',           ''),
+  ('meta_version',         'v25.0')
 on conflict (cle) do nothing;
+
+-- Le secret entre la base et les fonctions : tiré au hasard une fois pour toutes
+update public.config_privee
+   set valeur = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+ where cle = 'secret_notifications' and valeur = '';
