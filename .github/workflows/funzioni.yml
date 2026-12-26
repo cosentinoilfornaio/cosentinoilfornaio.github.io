@@ -34,17 +34,23 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
+      # Tant que Supabase n'est pas relié (secrets absents) : rien à déployer, pas d'échec
       - name: Vérifier les secrets
+        id: secrets
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PROJET" ]; then
-            echo "::error::Ajoutez les secrets SUPABASE_ACCESS_TOKEN et SUPABASE_PROJECT_REF (voir l'en-tête de ce fichier)."
-            exit 1
+            echo "::warning::Fonctions non déployées : ajoutez les secrets SUPABASE_ACCESS_TOKEN et SUPABASE_PROJECT_REF (README, étape 4), puis relancez ce workflow."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Installer l'outil Supabase
+        if: steps.secrets.outputs.pret == 'oui'
         uses: supabase/setup-cli@v1
         with:
           version: latest
 
       - name: Déployer les fonctions
+        if: steps.secrets.outputs.pret == 'oui'
         run: supabase functions deploy --project-ref "$PROJET"
