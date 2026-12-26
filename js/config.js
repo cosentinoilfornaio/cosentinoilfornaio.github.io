@@ -11,8 +11,8 @@
    ===================================================================== */
 
 window.CONFIG = {
-  supabaseUrl: "https://VOTRE-PROJET.supabase.co",
-  supabaseCle: "VOTRE-CLE-PUBLIQUE",
+  supabaseUrl: "https://zdgtuknvvqeiuqozjsea.supabase.co",
+  supabaseCle: "sb_publishable_EdnHyiHt2m7d5MPOMteT6A_uUD4eI2P",
   vapidPublique: "",
 
   // Photos : réduites dans le téléphone avant l'envoi

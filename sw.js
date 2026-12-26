@@ -7,7 +7,7 @@
    Les données (Supabase) ne sont jamais gardées ici : toujours fraîches.
    ===================================================================== */
 
-const VERSION = "menu-del-giorno-1";
+const VERSION = "menu-del-giorno-2";
 const FICHIERS = [
   "./",
   "index.html",
