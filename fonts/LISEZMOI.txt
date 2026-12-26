@@ -1,0 +1,25 @@
+POLICES DE L'APPLICATION
+========================
+
+Les mêmes que le site officiel cosentinoilfornaio.it :
+
+  • Raleway (texte)  : la police du site officiel, licence libre SIL OFL 1.1
+                       (LICENCE-Raleway-OFL.txt) — fichiers raleway-latin-*.woff2.
+
+  • Titres : le site officiel utilise « Glitten ». Cette police est gratuite
+    seulement pour un usage PERSONNEL ; un usage commercial (une boulangerie)
+    demande une licence auprès de son créateur (Brandsemut). Elle n'est donc
+    PAS incluse ici. À la place, l'app utilise « Gloock » (licence libre
+    SIL OFL 1.1, LICENCE-Gloock-OFL.txt), un caractère à fort contraste très
+    proche, utilisable librement, y compris sur les stories Instagram.
+
+POUR UTILISER GLITTEN (si vous avez la licence commerciale)
+-----------------------------------------------------------
+  1. Copiez le fichier de la police ici, sous le nom :  fonts/glitten.woff2
+     (celui fourni avec votre licence ; ou demandez-le à ZuzuWork, qui a fait
+     le site officiel).
+  2. Dans index.html, enlevez le commentaire autour de la ligne :
+        <link rel="stylesheet" href="css/glitten.css">
+  3. Ajoutez "fonts/glitten.woff2" et "css/glitten.css" dans la liste FICHIERS
+     de sw.js (ou lancez : python3 outils/liste-cache.py), puis augmentez VERSION.
+L'app et les stories passent alors automatiquement à Glitten pour les titres.

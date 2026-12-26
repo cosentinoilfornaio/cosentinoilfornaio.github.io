@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sécurité : seuls les fichiers de l'app et Supabase sont autorisés -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Menù del giorno · Cosentino il Fornaio</title>
+  <meta name="description" content="Il menù del giorno dei forni Cosentino: composizione, approvazione e storie Instagram.">
+  <meta name="theme-color" content="#FBF7EF">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Menù">
+  <link rel="preload" href="fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/raleway-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Police Glitten du site officiel : enlever le commentaire si vous avez sa licence
+       et le fichier fonts/glitten.woff2 (voir fonts/LISEZMOI.txt)
+  <link rel="stylesheet" href="css/glitten.css"> -->
+  <script src="js/config.js" defer></script>
+  <script src="js/lib/supabase-2.121.0.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- En-tête : marque et profil -->
+  <header class="entete" id="entete" hidden>
+    <a class="marque" href="#oggi" aria-label="Menù del giorno, pagina iniziale">
+      <span class="marque-nom">Cosentino</span>
+      <span class="marque-sous">Menù del giorno</span>
+    </a>
+    <button class="avatar" id="bouton-profil" type="button" aria-label="Il mio profilo"></button>
+  </header>
+
+  <main class="principale" id="principale">
+    <!-- Chargement -->
+    <section class="plein" id="ecran-chargement">
+      <div class="plein-carte plein-centre">
+        <p class="marque-grande">Cosentino</p>
+        <p class="sur-titre">Menù del giorno</p>
+        <div class="roue" aria-label="Caricamento"></div>
+      </div>
+    </section>
+
+    <!-- Connexion -->
+    <section class="plein" id="ecran-accesso" hidden>
+      <div class="plein-carte">
+        <p class="marque-grande">Cosentino</p>
+        <p class="sur-titre">Menù del giorno</p>
+        <form class="formulaire" id="form-accesso" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username webauthn" inputmode="email" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <p class="erreur" id="erreur-accesso" role="alert" hidden></p>
+          <button type="submit" class="btn btn-pieno btn-large" id="bouton-accedi">Accedi</button>
+        </form>
+        <div class="separateur" id="separateur-impronta" hidden><span>oppure</span></div>
+        <button type="button" class="btn btn-contour btn-large" id="bouton-impronta" hidden></button>
+        <button type="button" class="btn-lien petit" id="mdp-oublie">Password dimenticata?</button>
+      </div>
+      <p class="pied-page">Il buono dal Cilento · Marina di Camerota</p>
+    </section>
+
+    <!-- Premier accès : choisir son mot de passe -->
+    <section class="plein" id="ecran-mdp" hidden>
+      <div class="plein-carte">
+        <p class="marque-grande">Benvenuto</p>
+        <p class="tenue" id="texte-mdp">Scegli la tua password personale: la userai per accedere all'app.</p>
+        <form class="formulaire" id="form-mdp" novalidate>
+          <label for="mdp-nuovo">Nuova password (almeno 8 caratteri)</label>
+          <input id="mdp-nuovo" name="nuova" type="password" minlength="8" autocomplete="new-password" required>
+          <label for="mdp-ripeti">Ripeti la password</label>
+          <input id="mdp-ripeti" name="ripeti" type="password" minlength="8" autocomplete="new-password" required>
+          <p class="erreur" id="erreur-mdp" role="alert" hidden></p>
+          <button type="submit" class="btn btn-pieno btn-large">Salva la password</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Message (configuration manquante, compte désactivé…) -->
+    <section class="plein" id="ecran-message" hidden>
+      <div class="plein-carte plein-centre">
+        <h1 id="message-titre"></h1>
+        <p class="tenue" id="message-texte"></p>
+        <button type="button" class="btn btn-contour" id="message-sortir" hidden>Esci</button>
+      </div>
+    </section>
+
+    <!-- Les écrans de l'app (js/ecran-*.js) s'affichent ici -->
+    <section class="ecran" id="ecran" hidden></section>
+  </main>
+
+  <!-- Onglets en bas de l'écran (sur ordinateur : à gauche) -->
+  <nav class="onglets" id="onglets" aria-label="Navigazione" hidden></nav>
+
+  <dialog id="fenetre" class="fenetre"></dialog>
+  <dialog id="question" class="fenetre fenetre-question"></dialog>
+  <div id="avviso" class="avviso" role="status" aria-live="polite"></div>
+</body>
+</html>

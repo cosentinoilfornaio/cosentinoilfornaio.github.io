@@ -1,0 +1,28 @@
+/* =====================================================================
+   CONFIGURATION (config.js) — le seul fichier à remplir à l'installation
+   ---------------------------------------------------------------------
+   Supabase > Project Settings > API Keys :
+     supabaseUrl : la « Project URL »        (https://xxxx.supabase.co)
+     supabaseCle : la clé « publishable »    (ou « anon public »)
+   ⚠️ JAMAIS la clé « secret » / « service_role » ici : ce fichier est public.
+
+   vapidPublique : la clé publique des notifications (README, chapitre
+   « Notifications »). Vide = le bouton « Notifiche » reste caché.
+   ===================================================================== */
+
+window.CONFIG = {
+  supabaseUrl: "https://VOTRE-PROJET.supabase.co",
+  supabaseCle: "VOTRE-CLE-PUBLIQUE",
+  vapidPublique: "",
+
+  // Photos : réduites dans le téléphone avant l'envoi
+  photo: { tailleMax: 1400, poidsMaxKo: 350 },
+
+  // Bucket Supabase Storage des stories, des photos et du logo
+  bucket: "immagini",
+
+  version: "1.0.0",
+};
+
+window.CONFIG.supabasePret =
+  !window.CONFIG.supabaseUrl.includes("VOTRE-PROJET") && !window.CONFIG.supabaseCle.includes("VOTRE-CLE");

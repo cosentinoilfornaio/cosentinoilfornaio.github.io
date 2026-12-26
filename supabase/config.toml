@@ -1,0 +1,15 @@
+# Réglages des fonctions Supabase (lus par « supabase functions deploy »)
+project_id = "menu-del-giorno"
+
+# Appelée par l'application avec la session de la personne connectée :
+# Supabase vérifie son jeton avant d'exécuter la fonction.
+[functions.gestione-utenti]
+verify_jwt = true
+
+# Appelées par la base (pg_net) avec le secret NOTIF_SECRET, sans jeton de session :
+# la fonction vérifie elle-même l'en-tête « x-secret ».
+[functions.notifiche]
+verify_jwt = false
+
+[functions.pubblica-storia]
+verify_jwt = false

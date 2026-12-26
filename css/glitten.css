@@ -1,0 +1,12 @@
+/* =====================================================================
+   Police « Glitten » des titres du site officiel — FACULTATIF.
+   Seulement avec une licence commerciale et le fichier fonts/glitten.woff2
+   (voir fonts/LISEZMOI.txt). Sans ce fichier, l'app garde « Gloock ».
+   ===================================================================== */
+@font-face {
+  font-family: "Glitten";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/glitten.woff2") format("woff2");
+}

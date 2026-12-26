@@ -1,0 +1,972 @@
+/* =====================================================================
+   MENÙ DEL GIORNO — styles (app.css)
+   ---------------------------------------------------------------------
+   Identité visuelle du site officiel cosentinoilfornaio.it :
+     fond crème, brun pour les boutons, cacao pour le texte,
+     titres en police à empattements, texte en Raleway.
+   Sommaire
+     1. Polices          6. Boutons            11. Menu (fiche, story)
+     2. Couleurs          7. Formulaires        12. Listes d'administration
+     3. Base              8. Cartes et pastilles 13. Fenêtres et messages
+     4. Mise en page      9. Écran « Oggi »     14. Ordinateur
+     5. Textes           10. Composer un menu   15. Utilitaires
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. POLICES (fichiers dans fonts/, licence libre OFL)
+   Titres : Gloock, proche de la Glitten du site (licence payante :
+   voir fonts/LISEZMOI.txt pour l'utiliser si vous l'avez).
+   --------------------------------------------------------------------- */
+@font-face {
+  font-family: "Gloock";
+  src: url("../fonts/gloock-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("../fonts/raleway-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("../fonts/raleway-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("../fonts/raleway-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("../fonts/raleway-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------
+   2. COULEURS (relevées sur le site officiel)
+   --------------------------------------------------------------------- */
+:root {
+  --crema: #FBF7EF;        /* fond des pages */
+  --panna: #F7F0E4;        /* cartes du site */
+  --sabbia: #EEE3D1;       /* bandeaux */
+  --carta: #FFFDF9;        /* cartes de l'app */
+  --bordo: #DCD2C2;        /* traits fins */
+  --bordo-tenue: rgba(104, 74, 37, 0.14);
+  --bruno: #684A25;        /* boutons, liens */
+  --bruno-scuro: #4F381B;
+  --cacao: #30281E;        /* texte */
+  --tenue: #7B6B57;        /* texte secondaire */
+  --verde: #4F6B3B;        /* approuvé */
+  --verde-fondo: #E7EDDD;
+  --ambra: #9A6514;        /* en attente */
+  --ambra-fondo: #F6E7C8;
+  --ruggine: #A44027;      /* refusé, danger (couleur des liens du thème du site) */
+  --ruggine-fondo: #F5DED6;
+
+  --police-titres: "Glitten", "Gloock", Georgia, "Times New Roman", serif;
+  --police-texte: "Raleway", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --rayon: 16px;
+  --rayon-petit: 10px;
+  --pilule: 999px;
+  --ombre: 0 1px 2px rgba(48, 40, 30, 0.05), 0 10px 30px rgba(48, 40, 30, 0.06);
+  --haut-entete: 64px;
+  --haut-onglets: 68px;
+  --bas-securite: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------------------------------------------------------------------
+   3. BASE
+   --------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--crema);
+  color: var(--cacao);
+  font: 500 16px/1.5 var(--police-texte);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3 {
+  font-family: var(--police-titres);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.4em;
+  color: var(--cacao);
+}
+h1 { font-size: 2.15rem; }
+h2 { font-size: 1.55rem; }
+h3 { font-size: 1.2rem; }
+
+p { margin: 0 0 0.8em; }
+a { color: var(--bruno); }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--bruno); outline-offset: 2px; border-radius: 6px; }
+
+.icone {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------------------------------------------------------------
+   4. MISE EN PAGE
+   --------------------------------------------------------------------- */
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: calc(var(--haut-entete) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 18px 0;
+  background: rgba(251, 247, 239, 0.92);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--bordo-tenue);
+}
+
+.marque { display: flex; flex-direction: column; text-decoration: none; line-height: 1; }
+.marque-nom { font-family: var(--police-titres); font-size: 1.6rem; color: var(--cacao); letter-spacing: -0.01em; }
+.marque-sous {
+  margin-top: 3px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bruno);
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--bordo);
+  background: var(--panna);
+  color: var(--bruno);
+  font: 700 0.85rem var(--police-texte);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.principale { min-height: calc(100dvh - var(--haut-entete)); }
+
+.ecran {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 22px 18px calc(var(--haut-onglets) + var(--bas-securite) + 36px);
+}
+
+/* Onglets en bas de l'écran */
+.onglets {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-around;
+  height: calc(var(--haut-onglets) + var(--bas-securite));
+  padding: 6px 4px var(--bas-securite);
+  background: rgba(251, 247, 239, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--bordo-tenue);
+}
+
+.onglet {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 120px;
+  color: var(--tenue);
+  text-decoration: none;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 14px;
+}
+.onglet .icone { width: 24px; height: 24px; }
+.onglet[aria-current="page"] { color: var(--bruno); }
+.onglet[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 26px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--bruno);
+}
+
+.compteur {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--pilule);
+  background: var(--ruggine);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Écrans pleine page (connexion, premier accès, messages) */
+.plein {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px calc(32px + var(--bas-securite));
+  background:
+    radial-gradient(circle at 85% 8%, transparent 0 140px, rgba(104, 74, 37, 0.10) 141px, transparent 142px),
+    radial-gradient(circle at 85% 8%, transparent 0 190px, rgba(104, 74, 37, 0.07) 191px, transparent 192px),
+    radial-gradient(circle at 10% 95%, transparent 0 120px, rgba(104, 74, 37, 0.08) 121px, transparent 122px),
+    var(--crema);
+}
+
+.plein-carte {
+  width: min(100%, 400px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.plein-centre { align-items: center; text-align: center; }
+
+.marque-grande {
+  margin: 0;
+  font-family: var(--police-titres);
+  font-size: 3.4rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.pied-page {
+  margin-top: 36px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+/* ---------------------------------------------------------------------
+   5. TEXTES
+   --------------------------------------------------------------------- */
+.sur-titre {
+  margin: 0 0 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bruno);
+}
+
+.titre-ecran { margin-bottom: 18px; }
+.titre-ecran h1 { margin: 0; }
+.titre-ecran p { margin: 6px 0 0; color: var(--tenue); }
+
+.tenue { color: var(--tenue); }
+.petit { font-size: 0.85rem; }
+.gras { font-weight: 700; }
+.centre { text-align: center; }
+
+.separateur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tenue);
+  font-size: 0.8rem;
+}
+.separateur::before, .separateur::after { content: ""; flex: 1; height: 1px; background: var(--bordo); }
+
+/* ---------------------------------------------------------------------
+   6. BOUTONS (pilules, comme sur le site)
+   --------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--pilule);
+  font: 600 0.95rem/1.2 var(--police-texte);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.btn .icone { width: 20px; height: 20px; }
+
+.btn-pieno { background: var(--bruno); color: var(--crema); }
+.btn-pieno:hover:not(:disabled) { background: var(--bruno-scuro); }
+.btn-contour { background: transparent; color: var(--bruno); border-color: var(--bruno); }
+.btn-contour:hover:not(:disabled) { background: var(--panna); }
+.btn-doux { background: var(--panna); color: var(--bruno); border-color: var(--bordo-tenue); }
+.btn-danger { background: var(--ruggine); color: #fff; }
+.btn-danger-contour { background: transparent; color: var(--ruggine); border-color: var(--ruggine); }
+.btn-large { width: 100%; min-height: 52px; font-size: 1rem; }
+.btn-petit { min-height: 36px; padding: 7px 14px; font-size: 0.85rem; }
+
+.btn-lien {
+  align-self: center;
+  border: 0;
+  background: none;
+  color: var(--bruno);
+  font: 600 0.9rem var(--police-texte);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.btn-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--bordo);
+  border-radius: 50%;
+  background: var(--carta);
+  color: var(--bruno);
+  cursor: pointer;
+}
+.btn-icone:disabled { opacity: 0.4; }
+
+/* Barre d'actions collée en bas (composer, fiche d'un menu) */
+.barre-actions {
+  position: sticky;
+  bottom: calc(var(--haut-onglets) + var(--bas-securite) + 10px);
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 10px;
+  border-radius: calc(var(--pilule));
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--bordo);
+  box-shadow: var(--ombre);
+}
+.barre-actions .btn { flex: 1; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.actions .btn { flex: 1 1 auto; }
+
+/* ---------------------------------------------------------------------
+   7. FORMULAIRES
+   --------------------------------------------------------------------- */
+.formulaire { display: flex; flex-direction: column; gap: 8px; }
+.formulaire h2 { margin-bottom: 6px; }
+
+label { font-size: 0.85rem; font-weight: 600; color: var(--cacao); margin-top: 6px; }
+
+input, select, textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--cacao);
+  font: 500 16px/1.4 var(--police-texte);   /* 16 px : pas de zoom sur iPhone */
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea { min-height: 84px; resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--bruno);
+  box-shadow: 0 0 0 3px rgba(104, 74, 37, 0.14);
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--bruno);
+}
+
+.case {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 500;
+  margin: 0;
+  cursor: pointer;
+}
+.case input { margin-top: 2px; }
+.case strong { display: block; }
+.case small { color: var(--tenue); font-weight: 500; }
+
+.cases { display: grid; gap: 8px; }
+
+.erreur {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ruggine-fondo);
+  color: var(--ruggine);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.aide { font-size: 0.82rem; color: var(--tenue); margin: 0; }
+
+.ligne-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Interrupteur oui / non */
+.interrupteur { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.interrupteur input {
+  appearance: none;
+  width: 50px;
+  height: 30px;
+  border-radius: 30px;
+  background: var(--bordo);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+.interrupteur input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s;
+}
+.interrupteur input:checked { background: var(--bruno); }
+.interrupteur input:checked::after { transform: translateX(20px); }
+
+/* ---------------------------------------------------------------------
+   8. CARTES ET PASTILLES
+   --------------------------------------------------------------------- */
+.carte {
+  background: var(--carta);
+  border: 1px solid var(--bordo-tenue);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.carte h2, .carte h3 { margin-bottom: 4px; }
+
+.carte-entete { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+
+.vide {
+  padding: 34px 18px;
+  text-align: center;
+  color: var(--tenue);
+  border: 1px dashed var(--bordo);
+  border-radius: var(--rayon);
+}
+.vide h3 { color: var(--cacao); }
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--pilule);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--sabbia);
+  color: var(--bruno);
+}
+.pastille::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pastille-approvato { background: var(--verde-fondo); color: var(--verde); }
+.pastille-attesa { background: var(--ambra-fondo); color: var(--ambra); }
+.pastille-rifiutato { background: var(--ruggine-fondo); color: var(--ruggine); }
+.pastille-bozza { background: var(--sabbia); color: var(--bruno); }
+.pastille-sostituito { background: #EEE; color: #777; }
+.pastille-neutre::before { display: none; }
+
+.etiquette {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--pilule);
+  background: var(--panna);
+  border: 1px solid var(--bordo-tenue);
+  color: var(--bruno);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.liste-simple { list-style: none; margin: 0; padding: 0; }
+
+/* Onglets segmentés (Pranzo / Cena, filtres) */
+.segments {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--pilule);
+  background: var(--panna);
+  border: 1px solid var(--bordo-tenue);
+}
+.segments button {
+  border: 0;
+  border-radius: var(--pilule);
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--tenue);
+  font: 600 0.88rem var(--police-texte);
+  cursor: pointer;
+}
+.segments button[aria-pressed="true"] { background: var(--carta); color: var(--bruno); box-shadow: 0 1px 3px rgba(48, 40, 30, 0.12); }
+
+/* ---------------------------------------------------------------------
+   9. ÉCRAN « OGGI »
+   --------------------------------------------------------------------- */
+.choix-jour {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.choix-jour .jour-centre { flex: 1; text-align: center; }
+.choix-jour .jour-centre strong { display: block; font-family: var(--police-titres); font-size: 1.6rem; font-weight: 400; line-height: 1.1; }
+.choix-jour .jour-centre span { color: var(--tenue); font-size: 0.85rem; }
+.choix-jour input[type="date"] { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+
+.forno { padding: 0; overflow: hidden; }
+.forno-titre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--bordo-tenue);
+  background: linear-gradient(180deg, var(--panna), var(--carta));
+}
+.forno-titre h2 { margin: 0; font-size: 1.45rem; }
+.forno-titre span { font-size: 0.78rem; color: var(--tenue); }
+
+.servizio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--bordo-tenue);
+  color: inherit;
+  text-decoration: none;
+}
+.servizio:first-of-type { border-top: 0; }
+.servizio-info { flex: 1; min-width: 0; }
+.servizio-info strong { display: block; font-size: 1.02rem; }
+.servizio-info .tenue { font-size: 0.82rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.servizio .motivo { color: var(--ruggine); font-size: 0.82rem; font-weight: 600; white-space: normal; }
+
+/* ---------------------------------------------------------------------
+   10. COMPOSER UN MENU
+   --------------------------------------------------------------------- */
+.entete-compose { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+
+.section-menu { padding: 16px; }
+.section-titre { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.section-titre h3 { margin: 0; }
+.section-titre .tenue { font-size: 0.8rem; }
+
+.case-plat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 44px;
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 8px;
+  position: relative;
+}
+.case-plat input.prix { text-align: right; padding-right: 12px; }
+.case-plat .btn-icone { width: 44px; height: 48px; border-radius: 12px; }
+/* Le nom du plat : une ligne, qui grandit si le nom est long (js : ajusterHauteur) */
+.case-plat textarea.nom {
+  min-height: 48px;
+  height: 48px;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.35;
+  field-sizing: content;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--bordo);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(48, 40, 30, 0.18);
+}
+.suggestions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.suggestions li[aria-selected="true"], .suggestions li:hover { background: var(--panna); }
+.suggestions li small { color: var(--tenue); white-space: nowrap; }
+.suggestions mark { background: none; color: var(--bruno); font-weight: 700; }
+
+.ajouter-plat {
+  width: 100%;
+  border: 1px dashed var(--bordo);
+  background: transparent;
+  color: var(--bruno);
+  border-radius: 12px;
+  min-height: 44px;
+  font: 600 0.9rem var(--police-texte);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.photo-jour { display: flex; align-items: center; gap: 14px; }
+.photo-jour img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; border: 1px solid var(--bordo); }
+.photo-jour input[type="file"] { display: none; }
+
+/* ---------------------------------------------------------------------
+   11. FICHE D'UN MENU ET STORY
+   --------------------------------------------------------------------- */
+.fiche-menu { display: grid; gap: 16px; }
+
+.apercu-story {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--bordo);
+  box-shadow: 0 20px 50px rgba(48, 40, 30, 0.18);
+  background: var(--panna);
+}
+.apercu-story img { width: 100%; height: 100%; object-fit: cover; }
+.apercu-story .roue { position: absolute; inset: 0; margin: auto; }
+
+.plats-menu h3 {
+  margin: 14px 0 6px;
+  font-size: 0.72rem;
+  font-family: var(--police-texte);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bruno);
+}
+.plats-menu h3:first-child { margin-top: 0; }
+.plats-menu li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--bordo);
+}
+.plats-menu li:last-child { border-bottom: 0; }
+.plats-menu .prix { white-space: nowrap; color: var(--bruno); font-weight: 600; }
+
+.meta-menu { display: grid; gap: 4px; font-size: 0.88rem; color: var(--tenue); }
+.meta-menu strong { color: var(--cacao); font-weight: 600; }
+
+.motif-refus {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ruggine-fondo);
+  color: var(--ruggine);
+  font-weight: 600;
+}
+
+.note-operateur {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panna);
+  border-left: 3px solid var(--bruno);
+}
+
+/* ---------------------------------------------------------------------
+   12. LISTES (storico, ricettario, utenti, registro)
+   --------------------------------------------------------------------- */
+.filtres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filtres select, .filtres input { flex: 1 1 140px; width: auto; min-height: 44px; }
+.filtres .grille-2 { flex: 1 1 100%; }
+.filtres label { font-size: 0.8rem; font-weight: 600; color: var(--tenue); }
+.filtres label input { width: 100%; margin-top: 4px; }
+
+.recherche { position: relative; }
+.recherche .icone { position: absolute; left: 14px; top: 13px; color: var(--tenue); }
+.recherche input { padding-left: 44px; }
+
+.ligne-liste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--bordo-tenue);
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.ligne-liste:last-child { border-bottom: 0; }
+.ligne-liste:hover { background: rgba(247, 240, 228, 0.6); }
+.ligne-liste .principal { flex: 1; min-width: 0; }
+.ligne-liste .principal strong { display: block; font-weight: 600; }
+.ligne-liste .principal span { display: block; color: var(--tenue); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; }
+.ligne-liste .droite { text-align: right; font-size: 0.82rem; color: var(--tenue); white-space: nowrap; }
+
+.carte-liste { padding: 0; overflow: hidden; }
+.carte-liste > h3 {
+  margin: 0;
+  padding: 12px 16px;
+  font: 700 0.7rem var(--police-texte);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bruno);
+  background: var(--panna);
+  border-bottom: 1px solid var(--bordo-tenue);
+}
+
+.puce-utente {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sabbia);
+  color: var(--bruno);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.puce-utente.inactif { background: #EEE; color: #999; }
+
+.journal-ligne { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; padding: 13px 16px; border-bottom: 1px solid var(--bordo-tenue); }
+.journal-ligne:last-child { border-bottom: 0; }
+.journal-ligne time { font-size: 0.78rem; color: var(--tenue); white-space: nowrap; padding-top: 2px; }
+.journal-ligne details summary { cursor: pointer; list-style: none; }
+.journal-ligne details summary::-webkit-details-marker { display: none; }
+.journal-ligne .changements { margin-top: 8px; font-size: 0.82rem; display: grid; gap: 4px; }
+.journal-ligne .changements div { padding: 6px 10px; border-radius: 8px; background: var(--panna); overflow-wrap: anywhere; }
+.journal-ligne del { color: var(--ruggine); }
+.journal-ligne ins { color: var(--verde); text-decoration: none; }
+
+.mot-de-passe-provisoire {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--panna);
+  border: 1px dashed var(--bruno);
+  font: 700 1.25rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  color: var(--cacao);
+  overflow-wrap: anywhere;
+}
+
+.menu-altro { display: grid; gap: 10px; }
+.tuile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bordo-tenue);
+  background: var(--carta);
+  box-shadow: var(--ombre);
+  color: inherit;
+  text-decoration: none;
+}
+.tuile .icone { width: 26px; height: 26px; color: var(--bruno); }
+.tuile strong { display: block; }
+.tuile span { color: var(--tenue); font-size: 0.85rem; }
+
+.doublon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--bordo-tenue); }
+.doublon:last-child { border-bottom: 0; }
+.doublon .noms { flex: 1 1 220px; }
+.doublon .noms span { display: block; }
+
+/* ---------------------------------------------------------------------
+   13. FENÊTRES ET MESSAGES
+   Sur téléphone, la fenêtre monte du bas de l'écran.
+   --------------------------------------------------------------------- */
+.fenetre {
+  width: min(100%, 560px);
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 22px 20px calc(22px + var(--bas-securite));
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--crema);
+  color: var(--cacao);
+  box-shadow: 0 -10px 40px rgba(48, 40, 30, 0.2);
+  overflow-y: auto;
+}
+.fenetre::backdrop { background: rgba(48, 40, 30, 0.38); }
+.fenetre[open] { animation: monter 0.22s ease-out; }
+.fenetre-question { z-index: 60; }
+
+@keyframes monter {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Les messages courts s'affichent en haut : ils ne cachent ni les onglets ni les boutons du bas */
+.avviso {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--haut-entete) + env(safe-area-inset-top, 0px) + 12px);
+  width: max-content;
+  z-index: 100;
+  max-width: min(92vw, 520px);
+  padding: 12px 20px;
+  border-radius: 18px;
+  background: var(--cacao);
+  color: var(--crema);
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: 0 10px 30px rgba(48, 40, 30, 0.3);
+  transform: translate(-50%, -16px);
+  opacity: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.avviso.visibile { opacity: 1; transform: translate(-50%, 0); }
+.avviso-errore { background: var(--ruggine); color: #fff; }
+
+.roue {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--bordo);
+  border-top-color: var(--bruno);
+  animation: tourner 0.8s linear infinite;
+  margin: 18px auto;
+}
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+.bandeau {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--rayon);
+  background: var(--sabbia);
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+.bandeau .icone { color: var(--bruno); margin-top: 1px; }
+.bandeau p { margin: 0; }
+
+/* ---------------------------------------------------------------------
+   14. ORDINATEUR : onglets à gauche, fenêtres au centre
+   --------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  .onglets {
+    inset: var(--haut-entete) auto 0 0;
+    width: 220px;
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 18px 12px;
+    border-top: 0;
+    border-right: 1px solid var(--bordo-tenue);
+  }
+  .onglet {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    max-width: none;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+  }
+  .onglet[aria-current="page"] { background: var(--panna); }
+  .onglet[aria-current="page"]::before { display: none; }
+  .compteur { position: static; margin-left: auto; }
+  .ecran { padding: 32px 32px 60px; margin-left: max(240px, calc((100vw - 760px) / 2)); }
+  .barre-actions { bottom: 18px; }
+  .avviso { top: 24px; }
+  .fenetre { margin: auto; border-radius: 24px; padding: 26px; }
+  h1 { font-size: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   15. UTILITAIRES
+   --------------------------------------------------------------------- */
+.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pile { display: grid; gap: 10px; }
+.ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.espace { flex: 1; }
+.mt { margin-top: 14px; }
+.sans-marge { margin: 0; }
+.visuellement-cache {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
