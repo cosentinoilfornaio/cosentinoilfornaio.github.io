@@ -16,7 +16,7 @@
 import { etat, peut, aAltro, nomGroupe } from "./etat.js";
 import {
   html, dessiner, avviso, messageErreur, signalerErreur, journaliser, initiales,
-  fermerFenetre, confirmer, appInstallee,
+  fermerFenetre, confirmer, appInstallee, verifierMdp, REGLE_MDP,
 } from "./outils.js";
 import { icone } from "./icones.js";
 import { proposerAccesRapide } from "./ecran-profilo.js";
@@ -182,11 +182,14 @@ async function seConnecter(evenement) {
   $("bouton-accedi").disabled = false;
   if (error) return erreurAccesso(messageErreur(error));
   form.reset();
+  // Un mot de passe d'avant les règles actuelles : on en fait choisir un nouveau tout de suite
+  etat.mdpFaible = Boolean(verifierMdp(password) || data.weakPassword);
   if (await ouvrirSession(data.user.email)) journaliser("connexion", "Password");
 }
 
 async function seConnecterAvecEmpreinte() {
   $("erreur-accesso").hidden = true;
+  etat.mdpFaible = false;
   const { data, error } = await etat.sb.auth.signInWithPasskey();
   if (error) {
     return erreurAccesso(/not allowed|cancel|abort/i.test(error.message)
@@ -252,8 +255,8 @@ async function ouvrirSession(email) {
   $("bouton-profil").textContent = initiales(etat.moi.nom);
   $("bouton-profil").title = `${etat.moi.nom} · ${nomGroupe(etat.moi.groupe)}`;
 
-  if (etat.moi.doit_changer_mdp) {
-    montrerChoixMdp();
+  if (etat.moi.doit_changer_mdp || etat.mdpFaible) {
+    montrerChoixMdp({ faible: !etat.moi.doit_changer_mdp });
     return true;
   }
   await entrerDansApp();
@@ -274,10 +277,12 @@ async function entrerDansApp() {
    choisit un à elle, puis on lui propose l'empreinte et les notifications.
    ===================================================================== */
 
-function montrerChoixMdp({ recuperation = false } = {}) {
+function montrerChoixMdp({ recuperation = false, faible = false } = {}) {
   $("texte-mdp").textContent = recuperation
     ? "Scegli una nuova password per il tuo account."
-    : `Ciao ${etat.moi?.nom || ""}! Scegli la tua password personale: sostituisce quella provvisoria.`;
+    : faible
+      ? `Ciao ${etat.moi?.nom || ""}! La tua password non rispetta più le regole di sicurezza: scegline una nuova (${REGLE_MDP}).`
+      : `Ciao ${etat.moi?.nom || ""}! Scegli la tua password personale: sostituisce quella provvisoria.`;
   $("erreur-mdp").hidden = true;
   montrerEcran("ecran-mdp");
   $("mdp-nuovo").focus();
@@ -289,8 +294,8 @@ async function enregistrerMdp(evenement) {
   const nouvelle = form.elements.nuova.value;
   const erreur = $("erreur-mdp");
   let message = "";
-  if (nouvelle.length < 8) message = "La password deve avere almeno 8 caratteri.";
-  else if (nouvelle !== form.elements.ripeti.value) message = "Le due password non sono uguali.";
+  message = verifierMdp(nouvelle);
+  if (!message && nouvelle !== form.elements.ripeti.value) message = "Le due password non sono uguali.";
   if (!message) {
     const { error } = await etat.sb.auth.updateUser({ password: nouvelle });
     message = error ? messageErreur(error) : "";
@@ -312,6 +317,7 @@ async function enregistrerMdp(evenement) {
   const { error } = await etat.sb.rpc("mot_de_passe_change");
   if (error) return signalerErreur(error);
   etat.moi.doit_changer_mdp = false;
+  etat.mdpFaible = false;
   avviso("Password salvata ✓");
   await entrerDansApp();
   proposerAccesRapide();

@@ -21,7 +21,7 @@ window.CONFIG = {
   // Bucket Supabase Storage des stories, des photos et du logo
   bucket: "immagini",
 
-  version: "1.1.0",
+  version: "1.2.0",
 };
 
 window.CONFIG.supabasePret =

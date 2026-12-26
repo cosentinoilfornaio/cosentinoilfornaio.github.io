@@ -80,10 +80,11 @@
         <p class="marque-grande">Benvenuto</p>
         <p class="tenue" id="texte-mdp">Scegli la tua password personale: la userai per accedere all'app.</p>
         <form class="formulaire" id="form-mdp" novalidate>
-          <label for="mdp-nuovo">Nuova password (almeno 8 caratteri)</label>
-          <input id="mdp-nuovo" name="nuova" type="password" minlength="8" autocomplete="new-password" required>
+          <label for="mdp-nuovo">Nuova password</label>
+          <input id="mdp-nuovo" name="nuova" type="password" minlength="12" autocomplete="new-password" required>
+          <p class="aide">Almeno 12 caratteri, con maiuscole, minuscole e numeri (es. FornoSirene2026).</p>
           <label for="mdp-ripeti">Ripeti la password</label>
-          <input id="mdp-ripeti" name="ripeti" type="password" minlength="8" autocomplete="new-password" required>
+          <input id="mdp-ripeti" name="ripeti" type="password" minlength="12" autocomplete="new-password" required>
           <p class="erreur" id="erreur-mdp" role="alert" hidden></p>
           <button type="submit" class="btn btn-pieno btn-large">Salva la password</button>
         </form>

@@ -15,6 +15,7 @@ export const etat = {
   equipe: [],         // l'équipe : pour afficher des noms
   parametres: {},     // { instagram: "@…", slogan: "…", logo: "…" }
   plats: null,        // le ricettario (chargé à la demande)
+  mdpFaible: false,   // mot de passe tapé à la connexion plus faible que la règle actuelle
 };
 
 /** Ai-je ce droit ? */

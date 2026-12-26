@@ -93,6 +93,10 @@ Il faut : un compte **Supabase** (gratuit, la base de données) et un compte **G
    *Relying Party ID* = `cosentinoilfornaio.github.io` et *Origin* =
    `https://cosentinoilfornaio.github.io` (votre adresse, sans `/` à la fin).
 8. **Database → Extensions** : vérifiez que **pg_net** est activée (sert aux notifications).
+9. **Authentication → Sign In / Providers → Email** : *Minimum password length* = **12** et
+   *Password requirements* = **Lowercase, uppercase letters and digits**. L'app applique la même
+   règle et l'explique en italien ; un mot de passe plus ancien qui ne la respecte pas doit être
+   changé à la connexion suivante.
 
 ### Étape 2 — Les clés dans `js/config.js`
 
@@ -273,7 +277,26 @@ Sécurité :
 - les comptes ne peuvent être créés que pour un email inscrit par l'administrateur ;
 - la clé secrète Supabase, la clé privée des notifications et (étape 2) le jeton Meta ne
   sont **que** sur le serveur Supabase (table `config_privee`, illisible depuis l'app) ;
-- l'app interdit tout script ou style venant d'ailleurs (politique de sécurité du contenu).
+- l'app interdit tout script ou style venant d'ailleurs (politique de sécurité du contenu) ;
+- mots de passe : au moins 12 caractères avec majuscules, minuscules et chiffres, vérifiés par
+  l'app et par Supabase ; un mot de passe d'avant cette règle doit être changé à la connexion ;
+  l'empreinte / Face ID (passkeys) évite de taper le mot de passe au quotidien ;
+- inscriptions libres fermées dans Supabase : les comptes naissent uniquement depuis l'app ;
+- dépôt GitHub : la branche `main` ne peut être ni supprimée ni réécrite de force (règle
+  « Protezione main ») ; GitHub Pages impose le HTTPS.
+
+Ce qui reste volontairement ouvert, et pourquoi :
+- les images (bucket `immagini`) sont publiques par leur adresse : ce sont des stories faites pour
+  Instagram ; les noms de fichiers sont impossibles à deviner et la liste des fichiers est fermée ;
+- le conseiller de sécurité de Supabase signale que les fonctions de l'app (`approuver_menu`,
+  `enregistrer_menu`…) sont appelables par les comptes connectés : c'est leur rôle, et chacune
+  vérifie elle-même les droits de la personne ;
+- la protection contre les mots de passe divulgués (HaveIBeenPwned) n'existe que sur le plan
+  payant (Pro) de Supabase ; la double authentification des comptes de l'app demanderait un
+  développement en plus (l'empreinte / Face ID joue déjà ce rôle au quotidien).
+
+Les comptes qui contrôlent tout sont **votre compte supabase.com** et **votre compte GitHub** :
+mot de passe solide et double authentification sur les deux.
 
 ---
 

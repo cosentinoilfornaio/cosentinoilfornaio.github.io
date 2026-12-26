@@ -1245,7 +1245,10 @@ alter table public.publications     enable row level security;
 alter table public.parametres       enable row level security;
 alter table public.abonnements_push enable row level security;
 alter table public.journal          enable row level security;
-alter table public.config_privee    enable row level security;   -- aucune règle : personne via l'API
+alter table public.config_privee    enable row level security;   -- personne via l'API :
+drop policy if exists "aucun accès depuis l'app" on public.config_privee;
+create policy "aucun accès depuis l'app" on public.config_privee
+  as restrictive for all to anon, authenticated using (false) with check (false);
 
 -- 8.a  FORNI : toute l'équipe lit ; « parametres.gerer » règle --------------------------
 drop policy if exists "boutiques : lecture" on public.boutiques;

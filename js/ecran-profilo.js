@@ -7,7 +7,7 @@
 import { etat, nomGroupe, nomBoutique } from "./etat.js";
 import {
   html, dessiner, avviso, signalerErreur, messageErreur, ouvrirFenetre, fermerFenetre, confirmer, journaliser,
-  initiales, formaterDate, appInstallee, estIphone,
+  initiales, formaterDate, appInstallee, estIphone, verifierMdp, REGLE_MDP, LONGUEUR_MDP,
 } from "./outils.js";
 import { icone } from "./icones.js";
 import { etatNotifications, activerNotifications, desactiverNotifications, clePubliqueVapid } from "./notifiche.js";
@@ -57,10 +57,11 @@ export async function afficher(zone) {
 
     <form class="carte formulaire" id="form-mdp-profil" novalidate>
       <h3>${icone("chiave")} Cambia la password</h3>
-      <label for="pw-nuova">Nuova password (almeno 8 caratteri)</label>
-      <input id="pw-nuova" name="nuova" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="pw-nuova">Nuova password</label>
+      <input id="pw-nuova" name="nuova" type="password" minlength="${LONGUEUR_MDP}" autocomplete="new-password" required>
+      <p class="aide">${REGLE_MDP[0].toUpperCase() + REGLE_MDP.slice(1)} (es. FornoSirene2026).</p>
       <label for="pw-ripeti">Ripeti la nuova password</label>
-      <input id="pw-ripeti" name="ripeti" type="password" minlength="8" autocomplete="new-password" required>
+      <input id="pw-ripeti" name="ripeti" type="password" minlength="${LONGUEUR_MDP}" autocomplete="new-password" required>
       <p class="erreur" role="alert" hidden></p>
       <div class="actions"><button type="submit" class="btn btn-pieno">Salva la password</button></div>
     </form>
@@ -111,8 +112,8 @@ export async function afficher(zone) {
     const nouvelle = form.elements.nuova.value;
     erreur.hidden = true;
     let message = "";
-    if (nouvelle.length < 8) message = "La password deve avere almeno 8 caratteri.";
-    else if (nouvelle !== form.elements.ripeti.value) message = "Le due password non sono uguali.";
+    message = verifierMdp(nouvelle);
+    if (!message && nouvelle !== form.elements.ripeti.value) message = "Le due password non sono uguali.";
     if (!message) {
       const { error } = await etat.sb.auth.updateUser({ password: nouvelle });
       message = error ? messageErreur(error) : "";

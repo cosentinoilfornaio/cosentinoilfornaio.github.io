@@ -11,7 +11,7 @@
    ===================================================================== */
 
 import { peut, aAltro, DROITS } from "./etat.js";
-import { html, ouvrirFenetre, sansAccents } from "./outils.js";
+import { html, ouvrirFenetre, sansAccents, REGLE_MDP } from "./outils.js";
 import { icone } from "./icones.js";
 
 
@@ -64,7 +64,7 @@ export const CAPITOLI = [
       <ol class="passi">
         <li>L'amministratore crea il tuo account e ti dà una <strong>password provvisoria</strong>.</li>
         <li>Apri l'app, scrivi la tua <strong>email</strong> e la password provvisoria, poi tocca <strong>Accedi</strong>.</li>
-        <li>Scegli la tua <strong>password personale</strong> (almeno 8 caratteri), scrivila due volte e tocca <strong>Salva la password</strong>.</li>
+        <li>Scegli la tua <strong>password personale</strong> (${REGLE_MDP}), scrivila due volte e tocca <strong>Salva la password</strong>.</li>
         <li>Nella finestra <strong>Accesso rapido</strong> attiva l'impronta (o Face ID) e le notifiche. Si può fare anche dopo, dal Profilo.</li>
       </ol>
       <h3>Le volte successive</h3>
@@ -76,6 +76,7 @@ export const CAPITOLI = [
       <h3>Uscire</h3>
       <p><strong>Profilo › Esci</strong>. Su un telefono o un tablet usato da più persone, esci sempre alla fine:
         così ognuno lavora con il suo nome e il registro resta giusto.</p>
+      <p>Se la tua password è troppo semplice per le regole di sicurezza, l'app te ne fa scegliere una nuova subito dopo l'accesso.</p>
       <p class="nota">La password è personale: non darla ai colleghi. Ognuno ha il suo account, anche sullo stesso tablet.</p>`,
   },
   {
@@ -269,7 +270,7 @@ export const CAPITOLI = [
         <li><strong>Impronta o Face ID</strong>: tocca <strong>Attiva su questo telefono</strong> per entrare senza password.
           Si attiva su ogni telefono; l'elenco mostra quelli attivati e puoi togliere quelli che non usi più.</li>
         <li><strong>Notifiche</strong>: attivale o disattivale su questo telefono.</li>
-        <li><strong>Cambia la password</strong>: almeno 8 caratteri, da scrivere due volte.</li>
+        <li><strong>Cambia la password</strong>: ${REGLE_MDP}, da scrivere due volte.</li>
         <li><strong>Guida all'uso</strong>: questa guida.</li>
         <li><strong>Esci</strong>: chiude l'accesso su questo telefono.</li>
       </ul>

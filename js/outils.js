@@ -68,6 +68,20 @@ export function avviso(texte, { erreur = false } = {}) {
   minuterieAvviso = setTimeout(() => zone.classList.remove("visibile"), erreur ? 6000 : 3000);
 }
 
+/** Règle des mots de passe : la même que dans Supabase
+ *  (Authentication › Sign In / Providers › Email : longueur minimale et caractères exigés). */
+export const LONGUEUR_MDP = 12;
+export const REGLE_MDP = "almeno 12 caratteri, con maiuscole, minuscole e numeri";
+
+/** "" si le mot de passe respecte la règle, sinon la phrase à afficher. */
+export function verifierMdp(mdp) {
+  if (mdp.length < LONGUEUR_MDP) return `La password deve avere almeno ${LONGUEUR_MDP} caratteri.`;
+  if (!/[a-z]/.test(mdp) || !/[A-Z]/.test(mdp) || !/[0-9]/.test(mdp)) {
+    return "La password deve contenere maiuscole, minuscole e numeri.";
+  }
+  return "";
+}
+
 /** Traduit une erreur technique en phrase compréhensible (en italien). */
 export function messageErreur(erreur) {
   if (!erreur) return "";
@@ -86,7 +100,14 @@ export function messageErreur(erreur) {
   if (erreur.code === "23514" || erreur.code === "22P02" || erreur.code === "23502") {
     return "Un valore non è valido: controlla i campi.";
   }
-  if (/Password should be at least|weak_password/i.test(message)) return "La password è troppo corta o troppo semplice.";
+  if (erreur.code === "same_password" || /different from the old/i.test(message)) {
+    return "La nuova password deve essere diversa da quella attuale.";
+  }
+  if (erreur.code === "weak_password" || /Password should|weak_password|easy to guess|pwned/i.test(message)) {
+    return (erreur.reasons || []).includes("pwned") || /pwned|easy to guess/i.test(message)
+      ? "Questa password è comparsa in fughe di dati su internet: scegline un'altra."
+      : `La password deve avere ${REGLE_MDP}.`;
+  }
   if (/rate limit/i.test(message)) return "Troppi tentativi: riprova tra qualche minuto.";
   if (/NotAllowedError|ceremony|aborted|cancel/i.test(message)) return "Operazione annullata.";
   if (/WebAuthn|passkey/i.test(message)) {
