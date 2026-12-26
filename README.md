@@ -47,7 +47,7 @@ ou empreinte / Face ID) et les **groupes** avec leurs droits.
 | Fichier / dossier | Rôle |
 |---|---|
 | `index.html`, `css/`, `js/`, `fonts/`, `img/`, `manifest.webmanifest`, `sw.js` | L'application (publiée par GitHub Pages) |
-| `js/config.js` | **Le seul fichier à remplir** : adresse et clé publique Supabase, clé publique des notifications |
+| `js/config.js` | **Le seul fichier à remplir** : adresse et clé publique (*publishable*) du projet Supabase — déjà fait |
 | `supabase/setup.sql` | La base : tables, droits (RLS), workflow des menus, registre, stockage des images |
 | `supabase/storico-excel.sql` | L'historique du fichier Excel du cousin : 193 menus, 955 plats (voir plus bas) |
 | `supabase/functions/` | 3 fonctions serveur : `gestione-utenti` (comptes), `notifiche` (notifications), `pubblica-storia` (étape 2) |
