@@ -48,6 +48,7 @@ ou empreinte / Face ID) et les **groupes** avec leurs droits.
 |---|---|
 | `index.html`, `css/`, `js/`, `fonts/`, `img/`, `manifest.webmanifest`, `sw.js` | L'application (publiée par GitHub Pages) |
 | `js/config.js` | **Le seul fichier à remplir** : adresse et clé publique (*publishable*) du projet Supabase — déjà fait |
+| `js/aide.js` | L'aide en italien : les 16 chapitres de la *Guida all'uso* et l'aide du bouton **?** de chaque écran |
 | `supabase/setup.sql` | La base : tables, droits (RLS), workflow des menus, registre, stockage des images |
 | `supabase/storico-excel.sql` | L'historique du fichier Excel du cousin : 193 menus, 955 plats (voir plus bas) |
 | `supabase/functions/` | 3 fonctions serveur : `gestione-utenti` (comptes), `notifiche` (notifications), `pubblica-storia` (étape 2) |
@@ -158,14 +159,21 @@ protégées par les règles de la base) ni les clés secrètes (elles n'y sont p
 
 ### Étape 6 — Installer sur les téléphones
 
-**iPhone** (iOS 16.4 ou plus récent) :
+**iPhone et iPad** (iOS 16.4 ou plus récent) :
 1. Ouvrir l'adresse de l'app dans **Safari**.
-2. Bouton **Condividi** (le carré avec la flèche) → **Aggiungi alla schermata Home**.
+2. iOS 26 : **•••** à côté de la barre d'adresse → **Condividi** → **Aggiungi alla schermata Home**,
+   laisser **Apri come app web** activé → **Aggiungi**. (iOS plus ancien : bouton **Condividi**,
+   le carré avec la flèche, en bas ; en haut à droite sur iPad.)
 3. Ouvrir l'app **depuis l'icône** (indispensable pour les notifications), se connecter,
    puis *Profilo* → **Attiva le notifiche** et **Impronta o Face ID**.
 
-**Android** : ouvrir l'adresse dans **Chrome** → menu ⋮ → **Installa app**. C'est tout.
+**Android** : ouvrir l'adresse dans **Chrome** → menu ⋮ → **Installa e crea scorciatoia** → **Installa**
+(sur un Chrome plus ancien : **Installa app** ou **Aggiungi a schermata Home**). C'est tout.
 Pour distribuer un fichier **APK** à télécharger : voir `android/LISEZMOI.md` (5 minutes avec PWABuilder).
+
+Pour l'équipe, le même mode d'emploi existe en italien : dans l'app (bouton **?** de l'écran de
+connexion, et chapitre *Installare l'app* de la guide) et dans le document Claude
+« Installare l'app «Menù del giorno» su telefono e tablet », à imprimer ou envoyer.
 
 ### Étape 7 — Premier accès
 
@@ -176,7 +184,8 @@ Pour distribuer un fichier **APK** à télécharger : voir `android/LISEZMOI.md`
 4. À sa première connexion, la personne choisit son mot de passe, puis l'app lui propose
    l'empreinte / Face ID et les notifications.
 5. *Altro › Impostazioni* : vérifier les forni (adresses affichées sur la story), le compte
-   Instagram, la phrase finale, et charger le **logo** si vous voulez le voir en haut de la story.
+   Instagram et la page Facebook (écrits en bas de la story), la phrase finale, et charger le
+   **logo** si vous voulez le voir en haut de la story.
 
 ---
 
@@ -201,6 +210,17 @@ menu de partage du téléphone → Instagram → *Storia* (ou Facebook → *Stor
 **Storico** — tous les menus (y compris l'historique Excel), recherche par plat, forno,
 service, statut ; **export Excel au même format que le fichier d'origine**.
 **Ricettario** — les plats : nom, catégorie, prix, photo, fusion des doublons.
+
+**Aide intégrée (en italien)** — sur chaque écran, le bouton **?** en haut à droite explique
+ce qu'on peut y faire et renvoie aux bons chapitres. La **Guida all'uso** (*Altro* ou *Profilo*,
+adresse `#guida`) compte 16 chapitres avec une recherche : premiers pas, accès, installation,
+Oggi, composer, approuver, story, storico, ricettario, notifications, profil, utilisateurs,
+groupes, réglages, registre, problèmes fréquents. Chacun ne voit que les chapitres de ses droits
+(une opératrice n'a pas « Utenti » ni « Impostazioni »). Avant la connexion, le **?** et le lien
+*Prima volta? Come installare l'app* ouvrent l'aide pour accéder et installer l'app.
+
+**L'app est entièrement en italien** (écrans, messages, notifications, story, erreurs de la base
+et des fonctions). Seuls ce README, les commentaires du code et la sauvegarde privée sont en français.
 
 ---
 
@@ -293,7 +313,8 @@ avec de vrais comptes Meta : à tester au moment de l'activer. Limites de Meta :
 
 - Le code est commenté en français ; chaque écran est un fichier `js/ecran-*.js`,
   les couleurs et polices sont au début de `css/app.css`.
-- Les textes de l'app sont en italien, dans les fichiers `js/`.
+- Les textes de l'app sont en italien, dans les fichiers `js/`. L'aide est dans `js/aide.js` :
+  si vous renommez un bouton, mettez aussi à jour le chapitre qui en parle.
 - **Après une modification** : augmentez `VERSION` en haut de `sw.js` (sinon les téléphones
   gardent l'ancienne version), et si vous ajoutez/supprimez un fichier, lancez
   `python3 outils/liste-cache.py`.
@@ -306,7 +327,7 @@ avec de vrais comptes Meta : à tester au moment de l'activer. Limites de Meta :
 
 Vérifications faites avant livraison : ~100 tests de sécurité de la base (droits, RLS,
 workflow, registre inaltérable) et un parcours complet automatisé sur téléphone simulé
-(77 contrôles : import de l'historique depuis l'app, création de groupe et de comptes, mot de passe provisoire puis personnel,
+(96 contrôles : aide de chaque écran et guide selon les droits, import de l'historique depuis l'app, création de groupe et de comptes, mot de passe provisoire puis personnel,
 composition avec l'historique, notification chiffrée au responsable, refus, correction,
 approbation, story, téléchargement, registre, exports, empreintes retirées, compte bloqué,
 dernier administrateur protégé), sans erreur.

@@ -38,7 +38,7 @@ Deno.serve(async (requete) => {
       privee: reglages.vapid_privee,
       sujet: reglages.vapid_contact || "mailto:info@cosentinoilfornaio.it",
     };
-    if (!vapid.publique || !vapid.privee) return repondre(500, { erreur: "Chiavi VAPID mancanti (README, étape 3)." });
+    if (!vapid.publique || !vapid.privee) return repondre(500, { erreur: "Chiavi VAPID mancanti (vedi README, passo 3)." });
 
     const { data: menu } = await admin.from("menus")
       .select("id, boutique, jour, service, statut, motif, envoye_par, decide_par, boutiques(nom)")

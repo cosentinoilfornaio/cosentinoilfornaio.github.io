@@ -7,19 +7,21 @@
    Les données (Supabase) ne sont jamais gardées ici : toujours fraîches.
    ===================================================================== */
 
-const VERSION = "menu-del-giorno-3";
+const VERSION = "menu-del-giorno-4";
 const FICHIERS = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "css/app.css",
   "js/actions-menu.js",
+  "js/aide.js",
   "js/app.js",
   "js/config.js",
   "js/ecran-altro.js",
   "js/ecran-approva.js",
   "js/ecran-componi.js",
   "js/ecran-gruppi.js",
+  "js/ecran-guida.js",
   "js/ecran-impostazioni.js",
   "js/ecran-menu.js",
   "js/ecran-oggi.js",

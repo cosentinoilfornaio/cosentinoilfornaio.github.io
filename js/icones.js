@@ -36,6 +36,9 @@ const TRACES = {
   calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   copia:      '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5H5v11h3"/>',
   installa:   '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/>',
+  aiuto:      '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 0 1 4.7.6c0 1.6-2.4 2-2.4 3.6M12 16.9v.1"/>',
+  guida:      '<path d="M12 6.8C10.3 5.6 7.8 5 5 5v12.8c2.8 0 5.3.6 7 1.8 1.7-1.2 4.2-1.8 7-1.8V5c-2.8 0-5.3.6-7 1.8z"/><path d="M12 6.8v12.8"/>',
+  attenzione: '<path d="M12 4.5 3.5 19h17z"/><path d="M12 10v4.2M12 16.8v.1"/>',
 };
 
 export function icone(nom, { classe = "" } = {}) {

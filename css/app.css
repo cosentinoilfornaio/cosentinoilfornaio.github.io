@@ -10,6 +10,7 @@
      3. Base              8. Cartes et pastilles 13. Fenêtres et messages
      4. Mise en page      9. Écran « Oggi »     14. Ordinateur
      5. Textes           10. Composer un menu   15. Utilitaires
+                                                16. Aide et guide
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -157,6 +158,8 @@ img { max-width: 100%; display: block; }
   text-transform: uppercase;
   color: var(--bruno);
 }
+
+.entete-actions { display: flex; align-items: center; gap: 10px; }
 
 .avatar {
   width: 40px;
@@ -835,7 +838,7 @@ input[type="checkbox"], input[type="radio"] {
   text-decoration: none;
 }
 .tuile .icone { width: 26px; height: 26px; color: var(--bruno); }
-.tuile strong { display: block; }
+.tuile strong { display: block; color: var(--cacao); font-size: 1rem; font-weight: 700; }
 .tuile span { color: var(--tenue); font-size: 0.85rem; }
 
 .doublon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--bordo-tenue); }
@@ -969,4 +972,173 @@ input[type="checkbox"], input[type="radio"] {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+
+/* ---------------------------------------------------------------------
+   16. AIDE ET GUIDE
+   Le « ? » de l'en-tête, les fenêtres d'aide et l'écran « Guida ».
+   --------------------------------------------------------------------- */
+.btn-aiuto {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--bordo);
+  background: transparent;
+  color: var(--bruno);
+  font: 400 1.4rem/1 var(--police-titres);
+  cursor: pointer;
+}
+.btn-aiuto:hover { background: var(--panna); }
+
+/* Avant la connexion : en haut à droite de l'écran */
+.btn-aiuto-plein {
+  position: fixed;
+  z-index: 30;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  background: rgba(251, 247, 239, 0.9);
+}
+.plein-carte .btn-lien + .btn-lien { margin-top: -12px; }
+.lien-fort { font-weight: 600; text-underline-offset: 3px; }
+
+/* Fenêtre d'aide d'un écran */
+.aiuto h2:focus { outline: none; }
+.aiuto-punti { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.aiuto-punti li { position: relative; padding-left: 24px; line-height: 1.5; }
+.aiuto-punti li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bruno);
+}
+.aiuto-sotto {
+  margin: 22px 0 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bruno);
+}
+.tuile-piccola { gap: 12px; padding: 12px 14px; box-shadow: none; }
+.tuile-piccola .icone { width: 22px; height: 22px; }
+
+/* Les chapitres dans l'aide de l'écran de connexion */
+.guida-dettagli {
+  margin-bottom: 10px;
+  border: 1px solid var(--bordo-tenue);
+  border-radius: var(--rayon);
+  background: var(--carta);
+}
+.guida-dettagli > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.guida-dettagli > summary::-webkit-details-marker { display: none; }
+.guida-dettagli > summary .icone { color: var(--bruno); }
+.guida-dettagli > summary::after {
+  content: "";
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--bruno);
+  border-bottom: 2px solid var(--bruno);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.guida-dettagli[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.guida-dettagli > .guida-testo { padding: 0 16px 6px; }
+
+/* Le sommaire de la guide */
+.guida-capitoli .numero {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--sabbia);
+  color: var(--bruno);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+/* Le texte d'un chapitre */
+.guida-testo { line-height: 1.6; }
+.guida-testo h3 { margin: 1.5em 0 0.45em; font-size: 1.2rem; }
+.guida-testo h3:first-child { margin-top: 0; }
+.guida-testo ul, .guida-testo ol { margin: 0 0 0.9em; padding-left: 1.3em; }
+.guida-testo li + li { margin-top: 6px; }
+.guida-testo > :last-child { margin-bottom: 0; }
+
+.guida-testo ol.passi { list-style: none; padding: 0; display: grid; gap: 10px; counter-reset: passo; }
+.guida-testo ol.passi > li { counter-increment: passo; position: relative; min-height: 26px; margin: 0; padding-left: 38px; }
+.guida-testo ol.passi > li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bruno);
+  color: var(--crema);
+  font: 700 0.8rem/26px var(--police-texte);
+  text-align: center;
+}
+
+.guida-testo .nota {
+  padding: 12px 14px;
+  border-left: 3px solid var(--bruno);
+  border-radius: var(--rayon-petit);
+  background: var(--sabbia);
+  font-size: 0.92rem;
+}
+
+.guida-testo ul.stati { list-style: none; padding: 0; display: grid; gap: 8px; }
+.guida-testo ul.stati li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.guida-testo ul.stati .pastille { flex: none; min-width: 106px; justify-content: center; }
+
+.guida-testo dl.diritti { margin: 0 0 0.9em; }
+.guida-testo dl.diritti dt { margin-top: 10px; font-weight: 700; }
+.guida-testo dl.diritti dd { margin: 2px 0 0; color: var(--tenue); font-size: 0.92rem; }
+
+/* Chapitre précédent / suivant */
+.guida-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.guida-nav .tuile { align-items: center; }
+.guida-nav .tuile > span > span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.guida-nav .tuile strong { font-size: 0.92rem; line-height: 1.3; margin-top: 2px; }
+.guida-nav .guida-suivant { grid-column: 2; justify-content: flex-end; text-align: right; }
+
+/* Les boutons de la fenêtre d'aide restent visibles en bas, même quand l'aide est longue */
+/* (la limite d'un « sticky » exclut le padding de la fenêtre : on la repousse jusqu'au bord) */
+.aiuto .actions {
+  position: sticky;
+  bottom: calc(-22px - var(--bas-securite));
+  margin: 18px -20px calc(-22px - var(--bas-securite));
+  padding: 12px 20px calc(12px + var(--bas-securite));
+  border-top: 1px solid var(--bordo-tenue);
+  background: var(--crema);
+}
+@media (min-width: 900px) {
+  .aiuto .actions { bottom: -26px; margin: 18px -26px -26px; padding: 14px 26px 18px; }
 }

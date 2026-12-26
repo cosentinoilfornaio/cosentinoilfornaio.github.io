@@ -178,8 +178,9 @@ function dessinerPied({ ctx, titres }, menu) {
   let y = H - 190;
   filet(ctx, y);
   y += 62;
-  const instagram = etat.parametres.instagram || "";
-  if (instagram) texte(ctx, instagram, L / 2, y, { police: '"Raleway"', poids: 700, taille: 32, couleur: COULEURS.bruno, espacement: 2 });
+  // Les comptes des réglages (« Impostazioni › La storia ») : Instagram · page Facebook
+  const comptes = [etat.parametres.instagram, etat.parametres.facebook].map((t) => (t || "").trim()).filter(Boolean).join("  ·  ");
+  if (comptes) texte(ctx, comptes, L / 2, y, { police: '"Raleway"', poids: 700, taille: 32, couleur: COULEURS.bruno, espacement: 2, largeurMax: L - 2 * MARGE });
   y += 46;
   if (boutique?.adresse) texte(ctx, boutique.adresse, L / 2, y, { police: '"Raleway"', poids: 500, taille: 27, couleur: COULEURS.tenue, largeurMax: L - 2 * MARGE });
   y += 56;

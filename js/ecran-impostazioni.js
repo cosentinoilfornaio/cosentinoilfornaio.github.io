@@ -76,7 +76,7 @@ export async function afficher(zone) {
       <span><strong>Versione dell'app</strong> ${CONFIG.version}</span>
       <span><strong>Progetto Supabase</strong> ${CONFIG.supabaseUrl}</span>
       <span><strong>Notifiche</strong> ${clePubliqueVapid() ? "configurate" : "non configurate (chiavi VAPID mancanti, vedi README)"}</span>
-      <span><strong>Ultimo backup automatico</strong> ${p.derniere_sauvegarde ? formaterDate(p.derniere_sauvegarde) : "nessuno (vedi README, «Sauvegardes»)"}</span>
+      <span><strong>Ultimo backup automatico</strong> ${p.derniere_sauvegarde ? formaterDate(p.derniere_sauvegarde) : "nessuno finora (vedi README)"}</span>
     </section>
   `);
 

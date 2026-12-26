@@ -20,6 +20,10 @@ export const etat = {
 /** Ai-je ce droit ? */
 export const peut = (droit) => etat.droits.includes(droit);
 
+/** L'onglet « Altro » n'apparaît que s'il contient quelque chose pour moi. */
+export const DROITS_ALTRO = ["utilisateurs.gerer", "parametres.gerer", "journal.lire", "donnees.exporter"];
+export const aAltro = () => DROITS_ALTRO.some(peut);
+
 /** Les forni de mon périmètre (vide dans ma fiche = tous), seulement ceux actifs si demandé. */
 export function mesBoutiques({ actives = true } = {}) {
   const miennes = etat.moi?.boutiques?.length ? etat.moi.boutiques : null;

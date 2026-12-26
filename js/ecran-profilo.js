@@ -33,11 +33,13 @@ export async function afficher(zone) {
       <section class="carte">
         <div class="section-titre"><h3>${icone("installa")} Installa l'app</h3></div>
         ${estIphone() ? html`
-          <p>Su iPhone: apri questa pagina con <strong>Safari</strong>, tocca il pulsante <strong>Condividi</strong>
-            (il quadrato con la freccia) e poi <strong>Aggiungi alla schermata Home</strong>.</p>
+          <p>Su iPhone e iPad: apri questa pagina con <strong>Safari</strong>, tocca <strong>•••</strong> e poi <strong>Condividi</strong>
+            (su iOS meno recenti, direttamente il pulsante <strong>Condividi</strong>), poi <strong>Aggiungi alla schermata Home</strong>
+            › <strong>Aggiungi</strong>.</p>
           <p class="aide">Serve anche per ricevere le notifiche.</p>` : html`
-          <p>Su Android: apri il menu di <strong>Chrome</strong> (i tre puntini) e tocca <strong>Installa app</strong>
-            (o «Aggiungi a schermata Home»). L'app avrà la sua icona, come le altre.</p>`}
+          <p>Su Android: apri il menu di <strong>Chrome</strong> (⋮) e tocca <strong>Installa e crea scorciatoia</strong>
+            (o «Installa app», «Aggiungi a schermata Home»), poi <strong>Installa</strong>. L'app avrà la sua icona, come le altre.</p>`}
+        <p class="sans-marge"><a class="lien-fort" href="#guida/installare">Guida all'installazione, passo per passo</a></p>
       </section>`}
 
     <section class="carte">
@@ -63,7 +65,10 @@ export async function afficher(zone) {
       <div class="actions"><button type="submit" class="btn btn-pieno">Salva la password</button></div>
     </form>
 
-    <button class="btn btn-danger-contour btn-large" type="button" data-action="esci">${icone("esci")} Esci</button>
+    <a class="tuile" href="#guida">${icone("guida")}
+      <span><strong>Guida all'uso</strong><span>Come funziona l'app, capitolo per capitolo</span></span></a>
+
+    <button class="btn btn-danger-contour btn-large mt" type="button" data-action="esci">${icone("esci")} Esci</button>
     <p class="centre tenue petit mt">Menù del giorno · versione ${CONFIG.version}</p>
   `);
 

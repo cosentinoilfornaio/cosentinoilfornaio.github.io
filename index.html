@@ -34,8 +34,14 @@
       <span class="marque-nom">Cosentino</span>
       <span class="marque-sous">Menù del giorno</span>
     </a>
-    <button class="avatar" id="bouton-profil" type="button" aria-label="Il mio profilo"></button>
+    <div class="entete-actions">
+      <button class="btn-aiuto" id="bouton-aiuto" type="button" aria-label="Aiuto per questa pagina" title="Aiuto">?</button>
+      <button class="avatar" id="bouton-profil" type="button" aria-label="Il mio profilo"></button>
+    </div>
   </header>
+
+  <!-- Aide avant la connexion : accéder, installer l'app, problèmes fréquents -->
+  <button class="btn-aiuto btn-aiuto-plein" id="aiuto-accesso" type="button" aria-label="Aiuto per accedere e installare l'app" title="Aiuto" hidden>?</button>
 
   <main class="principale" id="principale">
     <!-- Chargement -->
@@ -63,6 +69,7 @@
         <div class="separateur" id="separateur-impronta" hidden><span>oppure</span></div>
         <button type="button" class="btn btn-contour btn-large" id="bouton-impronta" hidden></button>
         <button type="button" class="btn-lien petit" id="mdp-oublie">Password dimenticata?</button>
+        <button type="button" class="btn-lien petit" id="aiuto-prima-volta">Prima volta? Come installare l'app</button>
       </div>
       <p class="pied-page">Il buono dal Cilento · Marina di Camerota</p>
     </section>

@@ -15,6 +15,7 @@ export async function afficher(zone) {
     peut("journal.lire") && ["#registro", "registro", "Registro delle attività", "Audit trail: chi ha fatto cosa e quando"],
     peut("donnees.exporter") && ["#storico", "esporta", "Esporta in Excel", "Dallo storico, dal ricettario o dal registro"],
     ["#profilo", "utente", "Il mio profilo", "Password, impronta, notifiche"],
+    ["#guida", "guida", "Guida all'uso", "Come funziona l'app, capitolo per capitolo"],
   ].filter(Boolean);
 
   dessiner(zone, html`

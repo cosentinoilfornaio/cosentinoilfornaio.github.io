@@ -13,13 +13,14 @@
    Chaque écran est un module js/ecran-*.js qui exporte afficher(zone, paramètres).
    ===================================================================== */
 
-import { etat, peut, nomGroupe } from "./etat.js";
+import { etat, peut, aAltro, nomGroupe } from "./etat.js";
 import {
   html, dessiner, avviso, messageErreur, signalerErreur, journaliser, initiales,
   fermerFenetre, confirmer, appInstallee,
 } from "./outils.js";
 import { icone } from "./icones.js";
 import { proposerAccesRapide } from "./ecran-profilo.js";
+import { ouvrirAide, ouvrirAideAccesso } from "./aide.js";
 import * as ecranOggi from "./ecran-oggi.js";
 import * as ecranApprova from "./ecran-approva.js";
 import * as ecranStorico from "./ecran-storico.js";
@@ -32,6 +33,7 @@ import * as ecranGruppi from "./ecran-gruppi.js";
 import * as ecranImpostazioni from "./ecran-impostazioni.js";
 import * as ecranRegistro from "./ecran-registro.js";
 import * as ecranProfilo from "./ecran-profilo.js";
+import * as ecranGuida from "./ecran-guida.js";
 
 
 /* =====================================================================
@@ -52,11 +54,11 @@ const ECRANS = [
   { id: "gruppi",       titre: "Gruppi",      droit: "utilisateurs.gerer", module: ecranGruppi },
   { id: "impostazioni", titre: "Impostazioni", droit: "parametres.gerer",  module: ecranImpostazioni },
   { id: "registro",     titre: "Registro",    droit: "journal.lire",       module: ecranRegistro },
+  { id: "guida",        titre: "Guida all'uso", droit: null,              module: ecranGuida },
 ];
 
-/** L'onglet « Altro » n'apparaît que s'il contient quelque chose pour moi. */
-const DROITS_ALTRO = ["utilisateurs.gerer", "parametres.gerer", "journal.lire", "donnees.exporter"];
-const aAltro = () => DROITS_ALTRO.some(peut);
+/** Écrans rangés sous l'onglet « Altro » (l'onglet reste allumé). */
+const SOUS_ALTRO = ["utenti", "gruppi", "impostazioni", "registro"];
 
 function ecranPermis(ecran) {
   if (ecran.droit === "altro") return aAltro();
@@ -65,6 +67,7 @@ function ecranPermis(ecran) {
 
 const $ = (id) => document.getElementById(id);
 let minuterieTempsReel = null;   // section 7 : un écran à redessiner après un changement
+let ecranVisible = "ecran-chargement";   // connexion, mot de passe, message ou app (déclaré avant demarrer())
 
 
 /* =====================================================================
@@ -115,6 +118,13 @@ function brancherBoutons() {
   $("form-mdp").addEventListener("submit", enregistrerMdp);
   $("message-sortir").addEventListener("click", seDeconnecter);
   $("bouton-profil").addEventListener("click", () => { location.hash = "profilo"; });
+  // Aide : le « ? » de l'en-tête (écran affiché) ; avant la connexion, accéder et installer
+  $("bouton-aiuto").addEventListener("click", () => ouvrirAide(etat.ecran?.id, etat.ecran?.titre));
+  $("aiuto-accesso").addEventListener("click", () => {
+    const ouvert = { "ecran-mdp": "accesso", "ecran-message": "problemi" }[ecranVisible] || "accesso";
+    ouvrirAideAccesso(ouvert);
+  });
+  $("aiuto-prima-volta").addEventListener("click", () => ouvrirAideAccesso("installare"));
   window.addEventListener("hashchange", () => etat.moi && naviguer());
   document.addEventListener("menu:deconnexion", seDeconnecter);
   document.addEventListener("menu:rafraichir-compteur", compterAApprouver);
@@ -132,10 +142,12 @@ function brancherBoutons() {
 
 /** Affiche un seul des écrans principaux (connexion, mot de passe, message, app). */
 function montrerEcran(id) {
+  ecranVisible = id;
   for (const section of document.querySelectorAll(".principale > section")) section.hidden = section.id !== id;
   const dansApp = id === "ecran";
   $("entete").hidden = !dansApp;
   $("onglets").hidden = !dansApp;
+  $("aiuto-accesso").hidden = !["ecran-accesso", "ecran-mdp", "ecran-message"].includes(id);
 }
 
 function montrerMessage(titre, texte, { boutonSortir = false } = {}) {
@@ -347,7 +359,8 @@ async function naviguer() {
   etat.parametresEcran = parametres;
 
   document.title = `${ecran.titre} · Menù del giorno`;
-  const ongletActif = ecran.onglet ? ecran.id : (["utenti", "gruppi", "impostazioni", "registro"].includes(ecran.id) ? "altro" : null);
+  let ongletActif = ecran.onglet ? ecran.id : (SOUS_ALTRO.includes(ecran.id) ? "altro" : null);
+  if (ecran.id === "guida") ongletActif = aAltro() ? "altro" : "profilo";   // la guide est rangée là
   for (const lien of document.querySelectorAll("#onglets a")) {
     if (lien.dataset.ecran === ongletActif) lien.setAttribute("aria-current", "page");
     else lien.removeAttribute("aria-current");

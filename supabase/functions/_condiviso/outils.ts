@@ -33,7 +33,7 @@ export function clientAdmin(): SupabaseClient {
     cle = undefined;
   }
   cle ??= Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !cle) throw new Error("Clé secrète Supabase absente de la fonction.");
+  if (!url || !cle) throw new Error("Chiave segreta di Supabase mancante nella funzione.");
   return createClient(url, cle, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
