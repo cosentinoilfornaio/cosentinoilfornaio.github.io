@@ -16,6 +16,18 @@ ou empreinte / Face ID) et les **groupes** avec leurs droits.
 
 ---
 
+## État de l'installation (26 décembre 2026)
+
+| | |
+|---|---|
+| App en ligne | **https://cosentinoilfornaio.github.io** (organisation GitHub `cosentinoilfornaio`) |
+| Base Supabase | projet `menu-del-giorno` (`zdgtuknvvqeiuqozjsea`, Francfort, plan gratuit), organisation « Cosentino il Fornaio » |
+| Fait | base installée, historique Excel importé (193 menus, 955 plats), 3 fonctions déployées, clés des notifications créées, app reliée |
+| Administrateur | l'email principal du compte GitHub d'Alex (modifiable : voir §4) |
+| **À faire** | étapes 1.4 à 1.7 ci-dessous : créer le compte administrateur et 3 réglages de connexion (5 minutes) |
+
+---
+
 ## Sommaire
 
 1. [Ce que contient le dossier](#1-ce-que-contient-le-dossier)
@@ -68,7 +80,8 @@ Il faut : un compte **Supabase** (gratuit, la base de données) et un compte **G
 2. **SQL Editor** → *New query* → ouvrez `supabase/setup.sql`, copiez tout, collez.
    ⚠️ Vers la fin du fichier (section « Le premier administrateur »), **remplacez
    `admin@cosentinoilfornaio.it` par votre email**. → **Run**.
-3. *New query* → collez tout `supabase/storico-excel.sql` → **Run** (l'historique).
+3. L'historique : *New query* → collez tout `supabase/storico-excel.sql` → **Run**.
+   Ou, plus simple, plus tard dans l'app : *Altro › Impostazioni › Importa lo storico*.
 4. **Authentication → Users → Add user → Create new user** : le même email qu'à l'étape 2,
    un mot de passe, cochez *Auto Confirm User*. C'est le compte administrateur.
 5. **Authentication → Sign In / Providers** : désactivez **Allow new users to sign up**
@@ -89,25 +102,7 @@ Il faut : un compte **Supabase** (gratuit, la base de données) et un compte **G
 ⚠️ Jamais la clé *secret* (`sb_secret_…`) ni *service_role* dans ce fichier : il est public.
 Les fonctions serveur reçoivent leur clé secrète directement de Supabase.
 
-### Étape 3 — Les clés des notifications
-
-Sur un ordinateur avec Node.js : `npx web-push generate-vapid-keys`
-(ou n'importe quel générateur de clés « VAPID »). On obtient :
-- une clé **publique** → dans `js/config.js`, `vapidPublique: "…"` ;
-- une clé **privée** → seulement dans Supabase (étape 4), jamais dans l'app.
-
-Choisissez aussi un **secret** (une longue phrase au hasard), appelé `NOTIF_SECRET` ci-dessous.
-
-### Étape 4 — Les fonctions serveur
-
-**Secrets** : Supabase → **Edge Functions → Secrets** → ajoutez :
-
-| Nom | Valeur |
-|---|---|
-| `NOTIF_SECRET` | le secret choisi à l'étape 3 |
-| `VAPID_PUBLIQUE` | la clé publique VAPID |
-| `VAPID_PRIVEE` | la clé privée VAPID |
-| `VAPID_CONTACT` | `mailto:` + un email de l'entreprise |
+### Étape 3 — Les fonctions serveur
 
 **Déployer les 3 fonctions** — au choix :
 - **depuis GitHub (recommandé)** : dans le dépôt (étape 5), *Settings → Secrets and variables →
@@ -119,18 +114,29 @@ Choisissez aussi un **secret** (une longue phrase au hasard), appelé `NOTIF_SEC
 
 `supabase/config.toml` règle déjà la vérification des jetons : *gestione-utenti* exige la
 session de la personne connectée ; *notifiche* et *pubblica-storia* sont appelées par la base
-avec le secret (jeton non vérifié par Supabase, secret vérifié par la fonction).
+avec un secret (jeton non vérifié par Supabase, secret vérifié par la fonction).
 Si vous créez les fonctions à la main dans le tableau de bord, désactivez
 *Enforce JWT verification* pour ces deux-là seulement.
 
-**Relier la base aux notifications** : SQL Editor → *New query* :
+### Étape 4 — Les notifications
+
+Rien à recopier : le secret entre la base et les fonctions est tiré au hasard par `setup.sql`,
+et les clés des notifications sont fabriquées par la fonction *notifiche* elle-même (la clé
+privée ne quitte jamais Supabase). Dans **SQL Editor** :
 
 ```sql
-insert into public.config_privee (cle, valeur) values
-  ('url_fonctions', 'https://<ID>.supabase.co/functions/v1'),
-  ('secret_notifications', '<le même secret que NOTIF_SECRET>')
-on conflict (cle) do update set valeur = excluded.valeur;
+-- 1. L'adresse des fonctions (remplacez <ID>)
+update public.config_privee set valeur = 'https://<ID>.supabase.co/functions/v1' where cle = 'url_fonctions';
+
+-- 2. Les clés des notifications, créées une fois par la fonction « notifiche »
+select net.http_post(
+  url     := (select valeur from public.config_privee where cle = 'url_fonctions') || '/notifiche',
+  body    := '{"evenement": "initialiser"}'::jsonb,
+  headers := jsonb_build_object('Content-Type', 'application/json',
+               'x-secret', (select valeur from public.config_privee where cle = 'secret_notifications')));
 ```
+
+Après quelques secondes, *Altro › Impostazioni* affiche « Notifiche : configurate ».
 
 ### Étape 5 — Mettre l'app en ligne (GitHub Pages)
 
@@ -245,8 +251,8 @@ Sécurité :
   affichée par l'app : un opérateur ne peut lire ni écrire que ce que ses droits permettent,
   dans ses forni ; les menus ne changent d'étape que par les fonctions prévues ;
 - les comptes ne peuvent être créés que pour un email inscrit par l'administrateur ;
-- la clé secrète Supabase, les clés privées des notifications et (étape 2) le jeton Meta ne
-  sont **que** sur le serveur Supabase ;
+- la clé secrète Supabase, la clé privée des notifications et (étape 2) le jeton Meta ne
+  sont **que** sur le serveur Supabase (table `config_privee`, illisible depuis l'app) ;
 - l'app interdit tout script ou style venant d'ailleurs (politique de sécurité du contenu).
 
 ---
@@ -271,8 +277,9 @@ sont prêts, l'approbation peut publier la story toute seule. Il faut :
    avec les autorisations `instagram_business_basic`, `instagram_business_content_publish`
    (Instagram) et `pages_manage_posts`, `pages_read_engagement` (Facebook), validées par Meta ;
 3. un **jeton d'accès de la Page** de longue durée ;
-4. dans Supabase → Edge Functions → Secrets : `META_JETON`, `META_PAGE_ID`, `META_IG_ID`
-   (et `META_VERSION`, ex. `v25.0`) ;
+4. dans **SQL Editor** : `update public.config_privee set valeur = '…' where cle = 'meta_jeton';`
+   et de même pour `meta_page_id` et `meta_ig_id` (ou, au choix, les secrets `META_JETON`,
+   `META_PAGE_ID`, `META_IG_ID` dans Supabase → Edge Functions → Secrets) ;
 5. dans l'app : *Altro › Impostazioni* → **Pubblica automaticamente all'approvazione**.
 
 Le résultat de chaque publication (ou l'erreur de Meta) s'affiche sur la fiche du menu et
@@ -299,7 +306,7 @@ avec de vrais comptes Meta : à tester au moment de l'activer. Limites de Meta :
 
 Vérifications faites avant livraison : ~100 tests de sécurité de la base (droits, RLS,
 workflow, registre inaltérable) et un parcours complet automatisé sur téléphone simulé
-(71 contrôles : création de groupe et de comptes, mot de passe provisoire puis personnel,
+(77 contrôles : import de l'historique depuis l'app, création de groupe et de comptes, mot de passe provisoire puis personnel,
 composition avec l'historique, notification chiffrée au responsable, refus, correction,
 approbation, story, téléchargement, registre, exports, empreintes retirées, compte bloqué,
 dernier administrateur protégé), sans erreur.

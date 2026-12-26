@@ -1098,7 +1098,11 @@ create trigger annoncer after update of statut on public.menus
 
 do $$
 begin
-  create extension if not exists pg_net;
+  begin
+    create extension if not exists pg_net with schema extensions;   -- schéma conseillé par Supabase
+  exception when others then
+    create extension if not exists pg_net;
+  end;
 exception when others then
   raise notice 'Extension pg_net indisponible : les notifications ne partiront pas (%).', sqlerrm;
 end;
@@ -1222,6 +1226,10 @@ grant execute on function
   public.importer_storico(jsonb)
   to authenticated;
 
+revoke execute on function
+  public.mon_email(), public.mon_groupe(), public.mes_droits(), public.a_le_droit(text),
+  public.dans_mon_perimetre(text), public.peut(text, text)
+  from public, anon;
 grant execute on function
   public.mon_email(), public.mon_groupe(), public.mes_droits(), public.a_le_droit(text),
   public.dans_mon_perimetre(text), public.peut(text, text)
@@ -1361,6 +1369,7 @@ as $$
   end;
 $$;
 
+revoke execute on function public.peut_ecrire_image(text) from public, anon;
 grant execute on function public.peut_ecrire_image(text) to authenticated;
 
 drop policy if exists "immagini : lecture" on storage.objects;
