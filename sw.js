@@ -7,7 +7,7 @@
    Les données (Supabase) ne sont jamais gardées ici : toujours fraîches.
    ===================================================================== */
 
-const VERSION = "menu-del-giorno-2";
+const VERSION = "menu-del-giorno-3";
 const FICHIERS = [
   "./",
   "index.html",
@@ -50,7 +50,10 @@ const FICHIERS = [
 ];
 
 self.addEventListener("install", (evenement) => {
-  evenement.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  // « reload » : toujours la version du serveur, jamais une copie gardée par le navigateur
+  evenement.waitUntil(caches.open(VERSION)
+    .then((cache) => cache.addAll(FICHIERS.map((f) => new Request(f, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (evenement) => {
@@ -80,7 +83,7 @@ self.addEventListener("fetch", (evenement) => {
   evenement.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const copie = await cache.match(requete, { ignoreSearch: true });
-      const frais = fetch(requete).then((reponse) => {
+      const frais = fetch(requete, { cache: "no-cache" }).then((reponse) => {
         if (reponse.ok) cache.put(requete, reponse.clone());
         return reponse;
       }).catch(() => copie);

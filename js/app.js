@@ -77,6 +77,11 @@ async function demarrer() {
   brancherBoutons();
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Nouvelle version de l'app installée : on recharge une fois (sauf menu en cours d'écriture)
+    const dejaControlee = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (dejaControlee && !etat.ecran?.module.modifie?.()) location.reload();
+    });
     // Une notification touchée : le service worker demande d'ouvrir ce menu
     navigator.serviceWorker.addEventListener("message", (evenement) => {
       if (evenement.data?.type === "naviguer" && etat.moi) location.hash = evenement.data.hash;
